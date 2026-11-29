@@ -156,6 +156,23 @@ body:not([data-slug="index"]) .recent-notes {
   }
 }
 
+@media all and not ($desktop) {
+  .page > #quartz-body .sidebar.right {
+    flex-direction: column;
+
+    > .toc {
+      display: flex;
+      flex: none;
+      min-width: 0;
+
+      > .toc-content.overflow {
+        min-height: 0;
+        max-height: 18rem;
+      }
+    }
+  }
+}
+
 @media all and ($mobile) {
   .domain-grid {
     grid-template-columns: 1fr;

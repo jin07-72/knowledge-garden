@@ -101,38 +101,39 @@ body { background-color: #f4efe3; color: var(--publisher-text); font-family: var
 :where(.popover > .popover-inner) pre > code { background-color: var(--publisher-code); }
 :where(.page > #quartz-body) :is(.sidebar, .page-header, .page-footer) { font-family: var(--publisher-font-body); line-height: var(--publisher-line-height); }
 :where(.page > #quartz-body) .sidebar { color: var(--publisher-secondary); }
-.page:not([data-frame="full-width"]):not([data-frame="minimal"]) > #quartz-body .right.sidebar { display: none; }
 @media all and (min-width: 1200px) {
   .page:not([data-frame="full-width"]):not([data-frame="minimal"]) > #quartz-body {
-    grid-template-columns: var(--publisher-sidebar-width) minmax(0, 1fr);
+    grid-template-columns: var(--publisher-sidebar-width) minmax(0, 1fr) var(--publisher-sidebar-width);
     grid-template-rows: auto auto auto;
     gap: var(--publisher-gap);
     grid-template-areas:
-      "grid-sidebar-left grid-header"
-      "grid-sidebar-left grid-center"
-      "grid-sidebar-left grid-footer";
+      "grid-sidebar-left grid-header grid-sidebar-right"
+      "grid-sidebar-left grid-center grid-sidebar-right"
+      "grid-sidebar-left grid-footer grid-sidebar-right";
   }
 }
 @media all and (min-width: 800px) and (max-width: 1200px) {
   .page:not([data-frame="full-width"]):not([data-frame="minimal"]) > #quartz-body {
     grid-template-columns: var(--publisher-sidebar-width) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
     gap: var(--publisher-gap);
     grid-template-areas:
       "grid-sidebar-left grid-header"
       "grid-sidebar-left grid-center"
+      "grid-sidebar-left grid-sidebar-right"
       "grid-sidebar-left grid-footer";
   }
 }
 @media all and (max-width: 800px) {
   .page:not([data-frame="full-width"]):not([data-frame="minimal"]) > #quartz-body {
     grid-template-columns: auto;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
     gap: var(--publisher-gap);
     grid-template-areas:
       "grid-sidebar-left"
       "grid-header"
       "grid-center"
+      "grid-sidebar-right"
       "grid-footer";
   }
 }

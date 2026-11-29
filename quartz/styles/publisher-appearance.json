@@ -37,7 +37,7 @@
       "articleWidthCh": 68,
       "pageWidthPx": 1360,
       "sidebarWidthPx": 260,
-      "sidebars": "left",
+      "sidebars": "both",
       "gapPx": 36
     },
     "customCss": ""
