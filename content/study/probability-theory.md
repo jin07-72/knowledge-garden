@@ -1,16 +1,16 @@
 ---
 title: 概率论
 date: 2026-10-14
-updated: 2026-11-02
+updated: 2026-12-01
 description: 电科格院大二韦鵾老师的概率论
 tags:
   - 大学
   - 概率论
 ---
 
-# 概率论：Chapter 1–6 课堂复习笔记
+# 概率论：Chapter 1–8 课堂复习笔记
 
-> **资料使用原则**：以六份授课 PPT 为主，DeGroot & Schervish, *Probability and Statistics*, 4th ed. 用于核对数学概念与补齐 PPT 中省略的公式。严格按**课堂 PPT 所属章节**组织；章节标题和小节编排优先遵从 PPT，而不是机械照搬教材目录。对从教材补充但未见于 PPT 的地方明确标注；未能核实的数值不编造。
+> **资料使用原则**：以八份授课 PPT 为主，DeGroot & Schervish, *Probability and Statistics*, 4th ed. 用于核对数学概念与补齐 PPT 中省略的公式。严格按**课堂 PPT 所属章节**组织；章节标题和小节编排优先遵从 PPT，而不是机械照搬教材目录。对从教材补充但未见于 PPT 的地方明确标注；未能核实的数值不编造。
 >
 > **符号约定**：$P(A)=\Pr(A)$；$S$（或 $\Omega$）为样本空间；$A^c$ 为补集；$f_X$ 表示概率函数或密度函数（依变量类型）；$F_X$ 表示分布函数；$\mu=E(X)$，$\sigma^2=\operatorname{Var}(X)$。默认所有所用条件概率的条件事件有正概率。
 >
@@ -33,7 +33,7 @@ tags:
 ![IMG](<../_assets/probability-theory/ch1-venn-diagram.png>)
 ```
 
-本精修版的图片链接均指向压缩包内实际存在的图片。将 `notes/概率论.md` 和 `_assets/probability-theory/` 保持压缩包中的相对位置，在 Obsidian 中即可显示。
+Chapter 1–6 沿用原笔记的图片链接。将 `notes/概率论.md` 和 `_assets/probability-theory/` 保持原有相对位置，在 Obsidian 中即可显示。本次上传未包含原图片资源，故保留原链接，不声称本次下载包含旧图片。
 
 ---
 
@@ -1796,6 +1796,634 @@ $$\frac{T_n-np}{\sqrt{np(1-p)}}\xrightarrow{d}N(0,1).$$
 | 注意事项 | 不提供精确有限样本分布 | 近似适用条件与尾部误差要检查 |
 
 ---
+# Chapter 7 — Estimation（参数估计）
+
+> **课堂范围**：上册 PPT 第 2–64 页，下册第 2–10 页。按课堂编号组织：7.1 统计推断 → 7.2 先验、后验与似然 → 7.3 共轭先验（不要求掌握）→ 7.4 贝叶斯估计（基本概念）→ 7.5 矩估计与极大似然估计 → 7.6 MLE 的性质 → 估计量的优良性。教材例题号保留原编号（矩估计的教材编号为 7.6）。下文的公式推导、补充示范均用于解释 PPT，而非宣称为教材逐字内容。
+
+## 7.1 Statistical Inference（统计推断）
+
+**定义：总体（population）**：研究对象整体所对应的概率分布，记为 $X\sim f(x\mid\theta)$。**参数（parameter）** $\theta$ 决定分布的某些特征；**参数空间（parameter space）** $\Omega$ 是参数的所有允许值的集合。参数可以是一个数，也可以是向量，如正态总体的 $(\mu,\sigma^2)$。
+
+**定义：统计模型（statistical model）**：明确观测变量、其联合分布或分布族、未知参数及参数空间；在贝叶斯模型中还可以指定未知参数的概率分布。
+
+**定义：随机样本（random sample）**：$X_1,\ldots,X_n$ 是来自总体 $X$ 的独立同分布（i.i.d.）随机变量；$x_1,\ldots,x_n$ 是抽样之后得到的具体观测值，$n$ 为样本量。
+
+**定义：统计量（statistic）**：仅由样本与已知常数构成的函数 $T=r(X_1,\ldots,X_n)$，不能含有未知参数。抽样之前是随机变量，抽样之后是具体数值。
+
+**定义：统计推断（statistical inference）**：根据样本对总体或未知参数作出有概率依据的判断，包括点估计、区间估计及其他推断。
+
+| 对象 | 记号 | 含义 |
+|---|---|---|
+| 总体均值 | $\mu=E(X)$ | 固定总体特征（频率学派） |
+| 总体方差 | $\sigma^2=\operatorname{Var}(X)$ | 总体个体的离散程度 |
+| 样本均值 | $\overline X=\frac1n\sum_i X_i$ | 随机统计量 |
+| 样本均值观测值 | $\bar x=\frac1n\sum_i x_i$ | 已获得的具体数值 |
+| 样本原点矩 | $m_j=\frac1n\sum_i X_i^j$ | 用于估计总体矩 |
+
+#### 课堂例题 7.1.2：临床试验（A Clinical Trial）。
+
+**题目：** 40 名患者接受治疗，令 $X_i=1$ 表示康复，$X_i=0$ 表示未康复，建立统计模型。
+
+**解题思路：** 每个患者有两种结果，可设 $X_i\sim\operatorname{Bernoulli}(p)$，并假定独立同分布。
+
+**详细解答：** $p\in[0,1]$ 是未知康复概率；$Y=\sum_{i=1}^{40}X_i\sim\operatorname{Bin}(40,p)$。可用 $\overline X=Y/40$ 估计 $p$。根据第 6 章大数定律，随样本量增长，$\overline X_n\xrightarrow{P}p$。
+
+**易错点：** $p$ 是总体康复概率；一次试验所得康复比例不一定等于它。
+
+#### 课堂例题 7.1.10–7.1.11：构造统计量。
+
+PPT 7.1.10 给出 $T=\left|\frac1{36}\sum_{i=1}^{36}\log X_i-4\right|$；它仅使用样本和已知常数，因此是统计量。7.1.11 的两个区间端点 $\overline X-0.98$ 与 $\overline X+0.98$ 也都是统计量。反例：$\overline X-\mu$ 含有未知 $\mu$ 时不是单纯的统计量，但可以用于构造枢轴变量（8.3）。
+
+## 7.2 Prior and Posterior Distributions（先验与后验分布）
+
+> **课堂要求**：本节主要属于贝叶斯学派，PPT 明确只需掌握似然函数概念（供 MLE 使用）。以下贝叶斯公式和例题保留作理解补充。
+
+**定义：先验分布（prior distribution）**：观测样本之前对未知参数 $\theta$ 赋予的概率分布，记为 $\xi(\theta)$ 或 $\pi(\theta)$。
+
+**定义：似然函数（likelihood function）**：将已经观测到的样本 $\boldsymbol x=(x_1,\ldots,x_n)$ 固定，将联合 PMF/PDF 看成未知参数 $\theta$ 的函数：
+
+$$L(\theta;\boldsymbol x)=f_n(\boldsymbol x\mid\theta)=\prod_{i=1}^n f(x_i\mid\theta)\quad\text{(i.i.d.)}.$$
+
+若样本不独立，不能直接把边缘密度相乘，而应使用联合分布。似然不是参数的概率密度，一般不满足对 $\theta$ 积分为 1。对于连续样本，$f_n$ 是联合密度而不是观测到精确数值的概率。
+
+**定义：后验分布（posterior distribution）**：观测到样本后参数的条件分布 $\xi(\theta\mid\boldsymbol x)$。
+
+**定理 7.2.1（贝叶斯更新）**：对连续参数，若分母为正且有限，
+
+$$\xi(\theta\mid\boldsymbol x)=\frac{L(\theta;\boldsymbol x)\xi(\theta)}{\int_\Omega L(u;\boldsymbol x)\xi(u)\,du}.$$
+
+离散参数时分母改为 $\sum_{u\in\Omega}L(u;\boldsymbol x)\xi(u)$。分母为样本的边缘联合密度或概率质量，与待估参数 $\theta$ 无关，所以
+
+$$\boxed{\xi(\theta\mid\boldsymbol x)\propto L(\theta;\boldsymbol x)\xi(\theta)}.$$
+
+**分母什么时候必须算？** 若要求完整的后验 PDF、后验概率，必须归一化（若能识别标准分布，可以直接用其标准归一化常数）；若只比较参数的相对可能性或求后验众数，分母可略去。MLE 本身不需要先验或后验分母。
+
+**连续更新：** $\xi(\theta\mid x_1,x_2)\propto\xi(\theta\mid x_1)f(x_2\mid\theta)$（给定参数后样本独立）。上一次后验可作为下一次的先验。
+
+#### 课堂例题 7.2.2：公平硬币或双面正面硬币。
+
+**题目：** $\theta\in\{1/2,1\}$，公平硬币先验概率为 0.8，双面正面硬币为 0.2。（补充计算：若观测一次正面，求后验。）
+
+**详细解答：** $P(H)=0.8(1/2)+0.2(1)=0.6$；$P(\theta=1/2\mid H)=0.4/0.6=2/3$，$P(\theta=1\mid H)=0.2/0.6=1/3$。
+
+**易错点：** 0.8、0.2 是硬币类型的先验概率，不是抛出正面的概率。
+
+#### 课堂例题 7.2.3、7.2.7：估计产品次品率（Bernoulli–Uniform）。
+
+**题目：** $X_i\mid\theta\sim\operatorname{Bernoulli}(\theta)$，$\theta\sim U(0,1)$。观测 $n$ 件产品，其中 $y=\sum_i x_i$ 件为次品，求后验。
+
+**解题思路：** 写出 Bernoulli 似然，与均匀先验相乘，识别 Beta 分布。
+
+**详细解答：** 在 $0<\theta<1$ 上，先验密度 $\xi(\theta)=1$。单个样本的概率函数为 $f(x_i\mid\theta)=\theta^{x_i}(1-\theta)^{1-x_i}$，故
+
+$$L(\theta)=\theta^y(1-\theta)^{n-y},\qquad \xi(\theta\mid\boldsymbol x)\propto\theta^y(1-\theta)^{n-y}.$$
+
+Beta 函数（补充公式）：
+
+$$B(a,b)=\int_0^1 t^{a-1}(1-t)^{b-1}\,dt=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)},\quad a,b>0.$$
+
+Beta 分布的 PDF 为 $f(t)=t^{a-1}(1-t)^{b-1}/B(a,b)$。匹配指数 $a-1=y,\ b-1=n-y$：
+
+$$\boxed{\theta\mid\boldsymbol x\sim\operatorname{Beta}(y+1,n-y+1)}.$$
+
+归一化后，$\xi(\theta\mid\boldsymbol x)=\frac{\Gamma(n+2)}{\Gamma(y+1)\Gamma(n-y+1)}\theta^y(1-\theta)^{n-y}$。
+
+**易错点：** 先验密度为 1 并非每个参数点的概率为 1；连续型单点概率仍为 0。若只观察总次数 $Y=y$，似然多一个与 $\theta$ 无关的 $\binom ny$，不影响后验或 MLE。
+
+#### 课堂例题 7.2.4–7.2.5：荧光灯寿命（Gamma 先验）。
+
+**题目：** 给定失效率 $\theta$ 时，寿命服从 $\operatorname{Exp}(\theta)$。先验为 Gamma 分布，均值 $0.0002$，标准差 $0.0001$，求先验参数；进一步写出观测 $n$ 个寿命后的后验（推导补充）。
+
+**详细解答：** 本课程 Gamma 使用 shape–rate 参数 $(\alpha,\beta)$，有 $E(\theta)=\alpha/\beta$，$\operatorname{Var}(\theta)=\alpha/\beta^2$。解 $\alpha/\beta=0.0002$、$\sqrt\alpha/\beta=0.0001$，得 $\alpha=4,\beta=20000$。因此
+
+$$\xi(\theta)=\frac{20000^4}{\Gamma(4)}\theta^3e^{-20000\theta},\quad\theta>0.$$
+
+似然 $L(\theta)=\theta^ne^{-\theta\sum_i x_i}$，乘先验后得到 $\theta^{n+3}e^{-(20000+\sum_i x_i)\theta}$，故后验为 $\operatorname{Gamma}(4+n,20000+\sum_i x_i)$。
+
+**易错点：** 此处 $\beta$ 是 rate（率），不是 scale（尺度）；指数分布的均值为 $1/\theta$，不是 $\theta$。
+
+## 7.3 Conjugate Prior Distributions（共轭先验分布）
+
+> PPT 标注“不需掌握”。仅保留与前后例题衔接的概念。
+
+**定义：共轭先验（conjugate prior）**：先验和后验属于同一个分布族，观测样本后只需更新参数。例如 Bernoulli 似然搭配 Beta 先验：
+
+$$\operatorname{Beta}(\alpha,\beta)\ \longrightarrow\ \operatorname{Beta}(\alpha+y,\beta+n-y).$$
+
+指数分布的 rate 搭配 Gamma 先验，也是同一思想。注意：共轭先验是为方便更新而选择的分布族，并不是任何先验都必须共轭。
+
+## 7.4 Bayes Estimators（贝叶斯估计量）
+
+> PPT 要求只需了解估计量和损失函数的基本概念；贝叶斯估计的详细推导作理解补充。
+
+**定义：估计量（estimator）**：用来估计参数的统计量 $\widehat\theta=\delta(X_1,\ldots,X_n)$。**估计值（estimate）** 是代入实际观测后的 $\delta(x_1,\ldots,x_n)$。同一个参数可以有多个估计量。
+
+**定义：损失函数（loss function）**：$L(\theta,a)$ 衡量真实参数为 $\theta$ 而选择估计值 $a$ 所付出的损失。此处 $L$ 表示 loss，不是 7.2 中的 likelihood。
+
+**定义：贝叶斯估计量（Bayes estimator）**：对每组样本选择使后验期望损失最小的估计值：
+
+$$\delta^*(\boldsymbol x)=\arg\min_a E[L(\theta,a)\mid\boldsymbol x].$$
+
+### 7.4.1 Squared Error Loss（平方误差损失）
+
+若 $L(\theta,a)=(\theta-a)^2$，则贝叶斯估计为后验均值。假设后验二阶矩有限，
+
+$$R(a)=E(\theta^2\mid\boldsymbol x)-2aE(\theta\mid\boldsymbol x)+a^2,$$
+$$R'(a)=2a-2E(\theta\mid\boldsymbol x)=0,\quad R''(a)=2>0.$$
+
+故 $\boxed{\delta^*(\boldsymbol X)=E(\theta\mid\boldsymbol X)}$。后验方差不参与最优值的计算。
+
+#### 课堂例题 7.4.3：Bernoulli 参数的贝叶斯估计。
+
+**题目：** $\theta\sim\operatorname{Beta}(\alpha,\beta)$，$X_i\mid\theta\sim\operatorname{Bernoulli}(\theta)$，使用平方损失，求估计量。
+
+**详细解答：** 后验为 $\operatorname{Beta}(\alpha+Y,\beta+n-Y)$，$Y=\sum_iX_i$。由于 Beta 均值为 $a/(a+b)$，
+
+$$\boxed{\widehat\theta_B=\frac{\alpha+\sum_iX_i}{\alpha+\beta+n}}.$$
+
+若先验均匀（$\alpha=\beta=1$），结果为 $(Y+1)/(n+2)$。它与 MLE $Y/n$ 一般不同。
+
+#### 课堂例题 7.4.4：正态总体均值的贝叶斯估计。
+
+**题目：** $X_i\mid\theta\sim N(\theta,\sigma^2)$，$\sigma^2$ 已知，先验 $\theta\sim N(\mu_0,v_0^2)$，使用平方损失。
+
+**详细解答：** 后验仍是正态分布，其均值为
+
+$$\widehat\theta_B=\frac{\mu_0/v_0^2+n\overline X/\sigma^2}{1/v_0^2+n/\sigma^2}=\frac{\sigma^2\mu_0+nv_0^2\overline X}{\sigma^2+nv_0^2}.$$
+
+这相当于先验均值与样本均值的精度加权平均；先验越集中，先验均值的权重越大。
+
+### 7.4.2 Absolute Error Loss（绝对误差损失）
+
+若 $L(\theta,a)=|\theta-a|$，贝叶斯估计为后验中位数（posterior median）。在连续且可微的情形，$R'(a)=2F_{\theta\mid\boldsymbol x}(a)-1$，令其为 0 得 $F(a)=1/2$。
+
+**易错点：** 平方损失用后验均值，绝对损失用后验中位数；最大后验估计（MAP，补充概念）用后验众数。三者不是同一个方法。
+
+## 7.5 Moment Estimate and Maximum Likelihood Estimate（矩估计与极大似然估计）
+
+点估计（point estimation）给出一个数或向量；区间估计（interval estimation）给出一个范围。课堂将 MoM 和 MLE 作为点估计的主要计算方法。
+
+### 7.5.1 Method of Moments（矩估计法，MoM）
+
+**定义：总体 $j$ 阶原点矩** $\mu_j(\theta)=E_\theta(X^j)$；**样本 $j$ 阶原点矩** $m_j=\frac1n\sum_{i=1}^n X_i^j$。
+
+**方法（教材 Definition 7.6.3）**：若有 $k$ 个未知参数，选择前 $k$ 个有限且能唯一识别参数的总体矩，令它们等于相应样本矩，再解方程组：
+
+$$\begin{cases}E_\theta(X)=m_1\\ E_\theta(X^2)=m_2\\ \vdots\\ E_\theta(X^k)=m_k\end{cases}.$$
+
+若总体矩关系可逆 $\theta=M(\mu_1,\ldots,\mu_k)$，则 $\widehat\theta_{\mathrm{MoM}}=M(m_1,\ldots,m_k)$。
+
+**核心思想：** 大数定律保证（在相应矩存在时）样本矩趋近总体矩；不是说某次抽样的样本矩必然等于总体矩。二阶原点矩 $E(X^2)$ 不等于方差，而 $\operatorname{Var}(X)=\mu_2-\mu_1^2$。
+
+#### 课堂例题 7.6.8：Gamma 分布单参数矩估计。
+
+**题目：** $X_i\sim\operatorname{Gamma}(\alpha,1)$，求 $\alpha$ 的矩估计。
+
+**详细解答：** $E(X)=\alpha$，令 $\alpha=m_1$，得 $\boxed{\widehat\alpha=\overline X}$。
+
+#### 课堂例题 7.6.9：Gamma 分布双参数矩估计。
+
+**题目：** $X_i\sim\operatorname{Gamma}(\alpha,\beta)$，两个参数均未知。
+
+**详细解答：** $E(X)=\alpha/\beta$，$E(X^2)=\alpha(\alpha+1)/\beta^2$。因此 $m_1=\alpha/\beta$，$m_2-m_1^2=\alpha/\beta^2$。相除及代入得到
+
+$$\boxed{\widehat\alpha=\frac{m_1^2}{m_2-m_1^2},\qquad\widehat\beta=\frac{m_1}{m_2-m_1^2}}.$$
+
+要求 $m_2-m_1^2>0$、$m_1>0$，否则上述有限正参数解不成立。这里分母使用除以 $n$ 的样本中心矩，不是无偏样本方差。
+
+#### 课堂例题 7.6.10：均匀分布 $U(\theta,\theta+1)$。
+
+**题目：** 求 $\theta$ 的 MoM，并与 MLE 比较。
+
+**详细解答：** $E(X)=\theta+1/2$，故 $\widehat\theta_{\mathrm{MoM}}=\overline X-1/2$。由于样本必须全部落在 $[\theta,\theta+1]$，有 $X_{(n)}-1\le\theta\le X_{(1)}$。区间内的似然恒为 1，任一点均为 MLE（区间非空时）。
+
+PPT 给出观测 $(0.2,0.99,0.01)$，$\bar x=0.4$，MoM 为 $-0.1$；可行参数区间为 $[-0.01,0.01]$，说明矩估计可能与实际样本不相容。
+
+#### 补充例题：正态总体的双参数 MoM。
+
+$X_i\sim N(\mu,\sigma^2)$，利用 $E(X)=\mu$ 和 $E(X^2)=\mu^2+\sigma^2$，得 $\widehat\mu=\overline X$、$\widehat{\sigma^2}=m_2-m_1^2=\frac1n\sum_i(X_i-\overline X)^2$。注意矩估计不一定无偏。
+
+### 7.5.2 Maximum Likelihood Estimation（极大似然估计，MLE）
+
+**定义：** 在允许的参数空间内选择使已观测样本的似然最大化的参数：
+
+$$\boxed{\widehat\theta_{\mathrm{MLE}}=\arg\max_{\theta\in\Omega} L(\theta;\boldsymbol X)}.$$
+
+当似然为正时，$\log$ 严格递增，因此最大化 $L$ 等价于最大化对数似然 $\ell(\theta)=\log L(\theta)$。独立样本时，$\ell(\theta)=\sum_i\log f(x_i\mid\theta)$。
+
+**标准解题流程：**
+
+1. 写出单个样本的 PMF/PDF、参数范围和支撑集。
+2. 利用独立性构造联合似然；含未知参数的指示函数不能删掉。
+3. 在似然为正的区域取对数，省略与未知参数无关的常数。
+4. 对未知参数求导或偏导，令导数为 0，找出内部候选点。
+5. 检查二阶导数、单调性、边界和其他候选点，确认全局最大值是否存在。
+6. 最后写出估计量（大写 $X_i$）及必要时的数值估计（小写 $x_i$）。
+
+**易错点：** 一阶导数为零只是内部极值的候选条件；并非所有 MLE 都可以通过求导得到。
+
+#### 课堂例题 7.5.2：指数分布失效率 MLE。
+
+**题目：** $X_i\sim\operatorname{Exp}(\theta)$，$\theta>0$，观测寿命 $3,1.5,2.1$。
+
+**详细解答：** $f(x\mid\theta)=\theta e^{-\theta x}$，$x\ge0$。因此 $L(\theta)=\theta^3e^{-6.6\theta}$，$\ell(\theta)=3\log\theta-6.6\theta$，$\ell'(\theta)=3/\theta-6.6$。令其为 0 得 $\widehat\theta=3/6.6\approx0.455$；$\ell''(\theta)=-3/\theta^2<0$。
+
+**一般结论：** $\boxed{\widehat\theta=n/\sum_iX_i=1/\overline X}$。若题目采用均值参数而非 rate，需按该参数化重新写似然。
+
+#### 课堂例题 7.5.4：Bernoulli 参数 MLE。
+
+**题目：** $X_i\sim\operatorname{Bernoulli}(\theta)$，$0\le\theta\le1$。
+
+**详细解答：** 记 $y=\sum_i x_i$，则 $L(\theta)=\theta^y(1-\theta)^{n-y}$。
+
+$$\ell'(\theta)=\frac{y}{\theta}-\frac{n-y}{1-\theta}=\frac{y-n\theta}{\theta(1-\theta)}.$$
+
+当 $0<y<n$ 时，$\widehat\theta=y/n$ 且二阶导为负。当 $y=0$ 时似然单调下降，最大值在 $0$；当 $y=n$ 时单调上升，最大值在 $1$。三种情形统一为 $\boxed{\widehat\theta=\overline X}$。
+
+#### 课堂例题 7.5.5：正态分布，方差已知，均值未知。
+
+**题目：** $X_i\sim N(\mu,\sigma^2)$，$\sigma^2$ 已知。
+
+**详细解答：**
+
+$$L(\mu)=(2\pi\sigma^2)^{-n/2}\exp\left[-\frac1{2\sigma^2}\sum_i(x_i-\mu)^2\right].$$
+
+最大化似然等价于最小化 $Q(\mu)=\sum_i(x_i-\mu)^2$。$Q'(\mu)=2n\mu-2\sum_i x_i$，$Q''(\mu)=2n>0$，得 $\boxed{\widehat\mu=\overline X}$。
+
+#### 课堂例题 7.5.6：正态分布，均值和方差均未知。
+
+**题目：** $X_i\sim N(\mu,\sigma^2)$，两个参数均未知。
+
+**详细解答：** 令 $v=\sigma^2>0$，则
+
+$$\ell(\mu,v)=-\frac n2\log(2\pi v)-\frac1{2v}\sum_i(x_i-\mu)^2.$$
+
+固定 $v$，先求 $\partial\ell/\partial\mu=0$ 得 $\widehat\mu=\bar x$；代入后对 $v$ 求导：
+
+$$\frac{d\ell(\bar x,v)}{dv}=-\frac n{2v}+\frac{\sum_i(x_i-\bar x)^2}{2v^2}=0.$$
+
+若样本并非全部相同，唯一最大值为
+
+$$\boxed{\widehat\mu=\overline X,\qquad \widehat{\sigma^2}_{\mathrm{MLE}}=\frac1n\sum_i(X_i-\overline X)^2}.$$
+
+若样本全部相同，则方差趋于 0 时似然无界，不存在正方差 MLE（补充边界说明）。
+
+**易错点：** MLE 的分母是 $n$，不是 $n-1$；它是样本二阶中心矩，不是原点矩 $m_2$。后面将证明无偏样本方差需要除以 $n-1$。
+
+#### 课堂例题 7.5.7：均匀分布 $U(0,\theta)$。
+
+**题目：** $\theta>0$，求 MLE。
+
+**详细解答：** 在样本非负且最大值为正的通常情形，
+
+$$L(\theta)=\theta^{-n}\mathbf1\{\theta\ge x_{(n)}\},\qquad x_{(n)}=\max_i x_i.$$
+
+$\theta^{-n}$ 单调递减，要使其最大，应在允许的最小参数处取值，即 $\boxed{\widehat\theta=X_{(n)}}$。若用 MoM，则 $E(X)=\theta/2$，所以 $\widehat\theta_{\mathrm{MoM}}=2\overline X$。
+
+**易错点：** 不能只对 $\theta^{-n}$ 求导后宣布 MLE 不存在；需保留 $\theta\ge x_{(n)}$ 的支撑约束。
+
+### 7.5.3 Limitations of MLE（MLE 的局限性）
+
+**MLE 不存在（课堂例题 7.5.8）：** 若均匀密度定义为 $f(x\mid\theta)=1/\theta$（$0<x<\theta$），则可行域为 $\theta>x_{(n)}$，似然可无限靠近上确界，却不能在 $\theta=x_{(n)}$ 取得最大值。此例也说明在参数相关支撑边界，密度的端点版本会影响形式上的 MLE；课程分别讨论开、闭端点。
+
+**MLE 不唯一（课堂例题 7.5.9）：** $U(\theta,\theta+1)$ 中，可行区间内似然恒定，存在多个全局最大值。局部最大值只有达到全局最大值才是 MLE。
+
+#### PPT 练习 EX. 7.5.5：Poisson 分布 MLE 的存在性。
+
+**题目：** $X_i\sim\operatorname{Poisson}(\theta)$，$\theta>0$。(a) 至少有一个观测不为 0；(b) 所有观测均为 0。
+
+**详细解答：** $L(\theta)=e^{-n\theta}\theta^{\sum_i x_i}/\prod_i x_i!$，$\ell'(\theta)=-n+\sum_i x_i/\theta$。
+
+(a) $\sum_i x_i>0$，得 $\widehat\theta=\overline X>0$，二阶导小于 0；(b) $L(\theta)=e^{-n\theta}$ 严格递减，上确界 1 仅在 $\theta\to0^+$ 达到极限，$0$ 不属于参数空间，因此没有 MLE。若题目改成 $\theta\ge0$，则全零时 MLE 为 0。
+
+## 7.6 Properties of Maximum Likelihood Estimators（MLE 的性质）
+
+**不变性（invariance property）**：若 $\widehat\theta$ 是 $\theta$ 的 MLE，则 $g(\widehat\theta)$ 是 $g(\theta)$ 的 MLE。对一一映射可直接重新参数化；一般非一一映射可用 profile likelihood（剖面似然）$L^*(t)=\sup_{\theta:g(\theta)=t}L(\theta)$ 理解。
+
+#### 课堂例题 7.6.1–7.6.2：指数分布平均寿命（7.6.2 标注 Skip）。
+
+失效率的 MLE 为 $1/\overline X$。平均寿命 $\psi=1/\theta$，因此 $\widehat\psi=\overline X$。沿用例题 7.5.2 的数据，精确代入 $6.6/3=2.2$。
+
+#### 课堂例题 7.6.3：估计正态分布标准差和二阶原点矩。
+
+利用 $\widehat\mu=\overline X$、$\widehat{\sigma^2}=m_2-m_1^2$：
+
+$$\widehat\sigma=\sqrt{m_2-m_1^2},\qquad \widehat{E(X^2)}=\widehat{\sigma^2}+\widehat\mu^2=m_2.$$
+
+**易错点：** MLE 的不变性不代表无偏性也不变。例如 $S^2$ 无偏估计 $\sigma^2$，并不说明 $S$ 无偏估计 $\sigma$。
+
+## 估计量的优良性准则（Chapter 7–8 衔接）
+
+> 对应上册第 63–64 页、下册第 2–10 页。课堂顺序为一致性、无偏性、有效性。
+
+### 一致性（Consistency）
+
+**定义：** 估计量序列 $\widehat\theta_n$ 如果满足任意 $\varepsilon>0$，$P_\theta(|\widehat\theta_n-\theta|>\varepsilon)\to0$，即 $\widehat\theta_n\xrightarrow P\theta$，则称它一致。
+
+**证明常用方法：** 大数定律、连续映射或切比雪夫不等式。若 $E_\theta[(\widehat\theta_n-\theta)^2]\to0$，由 Markov 不等式可推出一致性。
+
+### 无偏性（Unbiasedness）
+
+**定义：** 估计 $g(\theta)$ 的统计量 $\delta(\boldsymbol X)$ 满足对所有允许的 $\theta$，$E_\theta[\delta(\boldsymbol X)]=g(\theta)$，则无偏。偏差（bias）为 $E_\theta[\delta]-g(\theta)$。
+
+**样本均值无偏（例 8.7.4）：** $E(\overline X)=\frac1n\sum_i E(X_i)=\mu$；事实上 $E(X_1)=\mu$，所以单个样本 $X_1$ 也可无偏估计总体均值，但通常不如样本均值稳定。
+
+### 有效性（Efficiency）与均方误差（MSE）
+
+$$\operatorname{MSE}_\theta(\delta)=E_\theta[(\delta-g(\theta))^2]=\operatorname{Var}_\theta(\delta)+\operatorname{Bias}_\theta(\delta)^2.$$
+
+**推导：** 在误差中加减 $E(\delta)$，展开平方后交叉项期望为 0。对于无偏估计量，MSE 就等于方差；比较两个有偏估计量时不能只看方差。若 MSE 的优劣随参数变化，则不能无条件宣布某个估计量全局最优。
+
+#### 课堂练习：四个总体均值估计量（下册第 7 页）。
+
+**题目：** $X_1,X_2,X_3$ 独立同分布，均值 $\mu$、方差 $\sigma^2>0$，比较 $\delta_1=\overline X$、$\delta_2=X_1$、$\delta_3=X_1+X_2$、$\delta_4=0.1X_1+0.2X_2+0.7X_3$。
+
+| 估计量 | 期望 | 方差 | 是否对所有 $\mu$ 无偏 |
+|---|---|---|---|
+| $\delta_1$ | $\mu$ | $\sigma^2/3$ | 是 |
+| $\delta_2$ | $\mu$ | $\sigma^2$ | 是 |
+| $\delta_3$ | $2\mu$ | $2\sigma^2$ | 否 |
+| $\delta_4$ | $\mu$ | $0.54\sigma^2$ | 是 |
+
+**结论：** $\delta_1$ 在这四者中 MSE 最小。对独立样本，$\sum_i a_iX_i$ 的期望是 $\mu\sum_i a_i$，方差是 $\sigma^2\sum_i a_i^2$；无偏通常要求权重和为 1，均匀权重使方差最小（Cauchy–Schwarz 不等式）。
+
+### Unbiased Estimation of the Variance（方差的无偏估计）
+
+为消除 PPT 中 sample variance 的两种叫法造成的歧义，本笔记统一规定：
+
+$$V_n=\frac1n\sum_{i=1}^n(X_i-\overline X)^2,\qquad S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\overline X)^2\quad(n\ge2).$$
+
+$V_n$ 是二阶样本中心矩（也是正态总体方差的 MLE）；$S^2$ 是修正后的无偏样本方差（下册 PPT 的 $\widehat\sigma_1^2$），$S=\sqrt{S^2}$ 对应后文的 $\sigma'$。
+
+**定理 8.7.1：** 对任意 i.i.d. 总体且方差有限，$E(S^2)=\sigma^2$，不要求总体正态。
+
+**证明：**
+
+$$\sum_i(X_i-\overline X)^2=\sum_i X_i^2-n\overline X^2.$$
+
+由于 $E(X_i^2)=\sigma^2+\mu^2$，$E(\overline X^2)=\sigma^2/n+\mu^2$，取期望得
+
+$$E\left[\sum_i(X_i-\overline X)^2\right]=n(\sigma^2+\mu^2)-n(\sigma^2/n+\mu^2)=(n-1)\sigma^2.$$
+
+因此 $E(V_n)=\frac{n-1}{n}\sigma^2$，其偏差为 $-\sigma^2/n$；$E(S^2)=\sigma^2$。
+
+**为什么少一个自由度？** 残差 $r_i=X_i-\overline X$ 满足 $\sum_i r_i=0$，知道其中 $n-1$ 个，最后一个即被确定。使用样本均值替代总体均值损失了一个独立残差方向。
+
+**如果总体均值 $\mu$ 已知（补充）**，则 $\frac1n\sum_i(X_i-\mu)^2$ 已经无偏，不需要除以 $n-1$。
+
+#### 课堂例题 8.7.5：Poisson 参数的多种无偏估计量。
+
+$X_i\sim\operatorname{Poisson}(\theta)$，因 $E(X)=\operatorname{Var}(X)=\theta$，$\overline X$ 与 $S^2$ 均无偏估计 $\theta$。对任意固定常数 $a$，$a\overline X+(1-a)S^2$ 也无偏；若比较其有效性，需要计算方差并考虑二者协方差，不能仅凭无偏就认为一样好。
+
+#### 补充例题：无偏性与一致性并不等价。
+
+$X_1$ 无偏估计 $\mu$，但随 $n$ 增长仍只使用第一个样本，一般不一致。$V_n$ 在有限样本中有偏，但对有限二阶矩的 i.i.d. 总体，由大数定律 $m_2-m_1^2\xrightarrow P\sigma^2$，所以一致。
+
+| 准则 | 关注对象 | 判断方式 |
+|---|---|---|
+| 无偏性 | 有限样本的平均估计 | $E(\widehat\theta)=\theta$ |
+| 一致性 | 样本量趋于无穷 | $\widehat\theta_n\xrightarrow P\theta$ |
+| 有效性 | 估计误差大小 | 无偏时比较方差；一般比较 MSE |
+
+---
+# Chapter 8 — Sampling Distribution of Estimators（估计量的抽样分布）
+
+> **课堂范围**：下册 PPT 第 11–34 页。按 Topic 8-1 四种抽样分布 → 8-2 正态总体抽样定理 → 8-3 置信区间组织；教材例题号及定理号保持原样。
+
+**定义：抽样分布（sampling distribution，Definition 8.1.1）**：固定总体参数后，统计量在重复随机抽样中的概率分布。它描述统计量的随机波动，而非原始个体的总体分布。
+
+例如总体 $X\sim N(\mu,\sigma^2)$，样本均值 $\overline X\sim N(\mu,\sigma^2/n)$，两种分布有相同均值，但不同方差。总体参数在频率学派中固定，统计量随抽样而变化。
+
+## 8.1 Four Typical Sampling Distributions（四种典型抽样分布）
+
+### 8.1.1 Normal Distribution（正态分布）
+
+标准正态 $Z\sim N(0,1)$，一般正态 $X\sim N(\mu,\sigma^2)$ 标准化得 $Z=(X-\mu)/\sigma$。独立正态变量的线性组合仍服从正态分布（见第 5–6 章）。
+
+### 8.1.2 Chi-Square Distribution（卡方分布，$\chi^2$）
+
+**定义（定理 8.2.3、推论 8.2.1）**：若 $Z_1,\ldots,Z_k$ 独立且均服从 $N(0,1)$，则
+
+$$\boxed{U=\sum_{i=1}^k Z_i^2\sim\chi^2(k)}.$$
+
+$k$ 是自由度（degrees of freedom，df）；$U\ge0$。若 $U\sim\chi^2(k)$，则 $E(U)=k$，$\operatorname{Var}(U)=2k$。
+
+**可加性（定理 8.2.2）**：若 $U\sim\chi^2(k_1)$、$V\sim\chi^2(k_2)$ 相互独立，则 $U+V\sim\chi^2(k_1+k_2)$。
+
+**补充理解：** $\chi^2(k)$ 等价于 shape–rate Gamma$(k/2,1/2)$。密度为 $f(u)=u^{k/2-1}e^{-u/2}/[2^{k/2}\Gamma(k/2)]$（$u>0$）。小自由度下明显右偏，自由度增大时相对更接近对称。
+
+#### 补充例题：辨认卡方变量。
+
+若 $X_i\sim N(\mu,\sigma^2)$ 独立，则 $\sum_{i=1}^n (X_i-\mu)^2/\sigma^2\sim\chi^2(n)$；若只对样本均值标准化后平方，则 $[(\overline X-\mu)/(\sigma/\sqrt n)]^2\sim\chi^2(1)$，不是 $\chi^2(n)$。
+
+**自由度说明（PPT 下册第 14 页）：** $n-k$ 是某些约束型统计量常见的自由度形式，不是所有统计量的通用公式。计算样本方差时有一个残差线性约束，自由度 $n-1$；对一个标准正态统计量平方时只有一个独立平方项，故自由度 1，即使该统计量由 $n$ 个样本构造。
+
+### 8.1.3 Student's t Distribution（t 分布）
+
+**定义（Definition 8.4.1）**：若 $Z\sim N(0,1)$，$U\sim\chi^2(k)$ 且二者独立，则
+
+$$\boxed{T=\frac{Z}{\sqrt{U/k}}\sim t(k)}.$$
+
+$t$ 分布关于 0 对称，比标准正态有更厚的尾部；自由度越大，越接近 $N(0,1)$。PPT 举出较大样本量（如 $n>45$）时可近似标准正态，这只是经验说明，不是必须使用正态的严格阈值。
+
+**补充性质：** $k>1$ 时均值为 0，$k>2$ 时方差为 $k/(k-2)$；$t(1)$ 为 Cauchy 分布，均值不存在。
+
+**为什么需要 t 分布？** 当总体方差未知时，用样本标准差 $S$ 代替 $\sigma$ 会引入额外随机性。对正态总体，正态分子与独立卡方构成的随机分母之比恰为 t 分布，而不是标准正态。
+
+### 8.1.4 F Distribution（F 分布）
+
+**定义（Definition 9.7.1）**：若 $U\sim\chi^2(m)$、$V\sim\chi^2(n)$ 且独立，则
+
+$$\boxed{F=\frac{U/m}{V/n}\sim F(m,n)}.$$
+
+$F$ 为正值，两个自由度分别对应分子和分母。交换分子、分母时，$1/F\sim F(n,m)$。补充：若 $T\sim t(k)$，则 $T^2\sim F(1,k)$。
+
+**用途：** 两个独立正态总体的方差比推断。若方差未知，F 分布可以用于构造方差比置信区间；若假设两总体方差相等，则可在该假设下计算样本方差比的分布，用于检验该假设（而不是事先认定两方差相等）。PPT 此处只引入 F 的结构，方差比区间公式见 8.3 的补充内容。
+
+| 分布 | 构造方式 | 主要应用 |
+|---|---|---|
+| $N(0,1)$ | 正态变量标准化 | 方差已知的均值推断 |
+| $\chi^2(k)$ | $k$ 个独立标准正态的平方和 | 单个总体方差 |
+| $t(k)$ | $Z/\sqrt{U/k}$ | 方差未知的均值推断 |
+| $F(m,n)$ | $(U/m)/(V/n)$ | 两总体方差比 |
+
+## 8.2 Theorems of Sampling Distribution（抽样分布定理）
+
+### 8.2.1 Sampling from a Normal Distribution（正态总体抽样）
+
+设 $X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}\sim N(\mu,\sigma^2)$，$n\ge2$，定义 $\overline X$ 和无偏样本方差 $S^2$。
+
+**定理 8.3.1（课堂下册第 18 页）**：
+
+$$\boxed{\overline X\sim N(\mu,\sigma^2/n)},\qquad \boxed{\frac{(n-1)S^2}{\sigma^2}\sim\chi^2(n-1)},\qquad \overline X\perp S^2.$$
+
+PPT 有时写 $n^{-1}\sum(X_i-\overline X)^2$ 为样本方差；按本笔记记号即 $V_n$，所以 $nV_n=(n-1)S^2$，两种记法对应同一个卡方统计量。
+
+**推导思路（补充）：** 正态独立样本标准化构成 $n$ 维标准正态向量。沿着 $(1,\ldots,1)/\sqrt n$ 的正交方向得到均值的标准化变量，剩下 $n-1$ 个互相正交方向的独立标准正态构成残差平方和。于是
+
+$$\underbrace{\sum_i\frac{(X_i-\mu)^2}{\sigma^2}}_{\chi^2(n)}=\underbrace{\frac{n(\overline X-\mu)^2}{\sigma^2}}_{\chi^2(1)}+\underbrace{\frac{\sum_i(X_i-\overline X)^2}{\sigma^2}}_{\chi^2(n-1)}.$$
+
+正交变换后仍为独立标准正态是此处关键；不能仅由卡方可加性反向推出独立性。
+
+**易错点：** $E(\overline X)=\mu$、$E(S^2)=\sigma^2$ 对一般 i.i.d. 有限方差总体也成立；但上述卡方抽样分布及均值与方差的独立性需要正态总体这一条件。
+
+### 8.2.2 已知方差与未知方差时的标准化
+
+**总体方差已知：** $Z=(\overline X-\mu)/(\sigma/\sqrt n)\sim N(0,1)$。
+
+**总体方差未知（定理 8.4.2）：** 令 $S^2=\frac1{n-1}\sum_i(X_i-\overline X)^2$，则
+
+$$\frac{Z}{\sqrt{U/(n-1)}}=\frac{(\overline X-\mu)/(\sigma/\sqrt n)}{\sqrt{[(n-1)S^2/\sigma^2]/(n-1)}}=\boxed{\frac{\overline X-\mu}{S/\sqrt n}\sim t(n-1)}.$$
+
+这就是 t 分布的来源；分子和分母独立的依据是正态抽样定理。$S/\sqrt n$ 是均值标准误的估计，$S$ 是个体标准差的估计，二者不能混淆。
+
+### 8.2.3 两个独立正态样本的方差比（补充推导）
+
+设 $X_1,\ldots,X_{n_1}\sim N(\mu_1,\sigma_1^2)$，$Y_1,\ldots,Y_{n_2}\sim N(\mu_2,\sigma_2^2)$，两组独立且各组内部 i.i.d.，无偏样本方差分别为 $S_1^2$、$S_2^2$。
+
+$$\frac{(n_1-1)S_1^2}{\sigma_1^2}\sim\chi^2(n_1-1),\qquad\frac{(n_2-1)S_2^2}{\sigma_2^2}\sim\chi^2(n_2-1).$$
+
+因此
+
+$$\boxed{\frac{S_1^2/S_2^2}{\sigma_1^2/\sigma_2^2}\sim F(n_1-1,n_2-1)}.$$
+
+若 $\sigma_1^2=\sigma_2^2$，才可直接写 $S_1^2/S_2^2\sim F(n_1-1,n_2-1)$。一般情况下不能约掉两个总体方差。F 统计量衡量的是方差的比例，不是方差差值。
+
+### 8.2.4 抽样统计量选择速查
+
+| 条件/问题 | 选用的统计量 | 分布 |
+|---|---|---|
+| 正态总体均值，$\sigma$ 已知 | $(\overline X-\mu)/(\sigma/\sqrt n)$ | $N(0,1)$ |
+| 正态总体均值，$\sigma$ 未知 | $(\overline X-\mu)/(S/\sqrt n)$ | $t(n-1)$ |
+| 正态总体方差，$\mu$ 已知 | $\sum_i(X_i-\mu)^2/\sigma^2$ | $\chi^2(n)$ |
+| 正态总体方差，$\mu$ 未知 | $(n-1)S^2/\sigma^2$ | $\chi^2(n-1)$ |
+| 两组独立正态总体方差比 | $(S_1^2/S_2^2)/(\sigma_1^2/\sigma_2^2)$ | $F(n_1-1,n_2-1)$ |
+| 非正态 i.i.d. 总体，大样本均值 | 标准化样本均值 | CLT 近似正态（有限正方差） |
+
+## 8.3 Confidence Intervals（置信区间）
+
+### 8.3.1 定义与分位数
+
+**定义（Definition 8.5.1）**：若两个统计量 $A(\boldsymbol X)\le B(\boldsymbol X)$ 对所有允许的 $\theta$ 满足 $P_\theta(A<g(\theta)<B)\ge\gamma$，则 $(A,B)$ 称为置信系数 $\gamma$ 的置信区间；若对所有 $\theta$ 都恰好等于 $\gamma$，则为精确置信区间（exact confidence interval）。实际样本代入后得到观测区间 $(a,b)$。
+
+**置信水平（confidence level）**：$\gamma=1-\alpha$。例如 95% 置信区间的 $\alpha=0.05$。
+
+**正确解释：** 若重复抽样并使用同一种构造方法，精确的 95% 置信区间长期有 95% 的比例包含固定的真实参数。具体一次观测后的区间已经固定，在频率学派中不能把它解释为参数有 95% 的后验概率落入其中。
+
+**分位数（lower quantile）**：若分布函数为 $G$，则 $q_p=G^{-1}(p)$ 表示左侧累计概率为 $p$ 的点。记 $z_p=\Phi^{-1}(p)$、$t_{k,p}$、$\chi^2_{k,p}$ 和 $F_{m,n,p}$。PPT 使用 $T_k^{-1}(p)$ 表示 t 分位数，与 $t_{k,p}$ 等价。
+
+对于等尾双侧区间，中间概率为 $\gamma$，左右各为 $\alpha/2$；正态/t 分布具有对称性，所以右侧分位数为 $q_{1-\alpha/2}=q_{(1+\gamma)/2}$。单侧区间只扣除一侧的 $\alpha$，右侧分位数为 $q_{1-\alpha}=q_\gamma$。
+
+### 8.3.2 正态总体均值的双侧置信区间
+
+**方差未知（课堂 Theorem 8.5.1）**：由 $T=(\overline X-\mu)/(S/\sqrt n)\sim t(n-1)$，令 $c=t_{n-1,1-\alpha/2}$。
+
+$$P\left(-c<\frac{\overline X-\mu}{S/\sqrt n}<c\right)=1-\alpha.$$
+
+因 $S/\sqrt n>0$（非退化正态下几乎必然），整理不等式得
+
+$$\boxed{\left(\overline X-t_{n-1,1-\alpha/2}\frac S{\sqrt n},\ \overline X+t_{n-1,1-\alpha/2}\frac S{\sqrt n}\right)}.$$
+
+**方差已知（补充对比）**：用标准正态枢轴量，得到 $\boxed{\overline X\pm z_{1-\alpha/2}\sigma/\sqrt n}$。
+
+**区间宽度：** 双侧区间长度为 $2c\cdot\mathrm{SE}$。同样的标准误下置信水平越高，区间越宽；通常样本量越大，标准误越小，区间越窄。
+
+#### 课堂例题 8.5.3：人工降雨（Rain from Seeded Clouds）。
+
+**题目：** $n=26$，对数降雨量 $\bar x=5.134$、$s=1.600$，求 95% 置信区间。
+
+**详细解答：** 方差未知，$df=25$，$t_{25,0.975}\approx2.060$，故 $c/\sqrt{26}\approx0.404$。按 PPT 的舍入值计算：
+
+$$a=5.134-0.404\times1.600\approx4.488,\qquad b=5.134+0.404\times1.600\approx5.780.$$
+
+**结论：** 95% 置信区间为 $(4.488,5.780)$，未播种组均值的比较值 4 低于下界。该区间针对对数降雨量的均值，不直接代表原始降雨量均值的区间。
+
+#### 课堂例题 8.5.4：奶酪中乳酸浓度。
+
+**题目：** 数据为 0.86、1.53、1.57、1.81、0.99、1.09、1.29、1.78、1.29、1.58，求 90% 置信区间（正态总体，方差未知）。
+
+**详细解答：** $n=10$，$\bar x=1.379$，$s=0.3277$，$df=9$，$t_{9,0.95}=1.833$。代入 $1.379\pm1.833\times0.3277/\sqrt{10}$，得到 $(1.189,1.569)$。
+
+**易错点：** 90% 双侧区间查左累计 0.95，而不是 0.90；自由度为 9 而非 10。
+
+### 8.3.3 One-Sided Confidence Intervals（单侧置信区间）
+
+**定义：** 若 $P(A<g(\theta))\ge\gamma$，则 $(A,+\infty)$ 是下侧置信限构成的区间，$A$ 为下置信限（lower confidence limit）；若 $P(g(\theta)<B)\ge\gamma$，则 $(-\infty,B)$ 是上侧置信限构成的区间，$B$ 为上置信限（upper confidence limit）。若参数空间有限，可与其允许范围取交集。
+
+**定理 8.5.2（正态总体，方差未知）：** 令 $c=t_{n-1,\gamma}$，则
+
+$$\boxed{A=\overline X-c\frac S{\sqrt n},\quad B=\overline X+c\frac S{\sqrt n}}.$$
+
+只要求下界时，$P(T<c)=\gamma$ 等价于 $P(\mu>\overline X-cS/\sqrt n)=\gamma$；只要求上界时，$P(T>-c)=\gamma$ 等价于 $P(\mu<\overline X+cS/\sqrt n)=\gamma$。
+
+**注意：** 若只保留上界，区间左端点确实是 $-\infty$（或参数空间的自然下界）；并不是把双侧区间公式中的 $A$ 通过修改分位数算成负无穷。单侧区间只保留一个有限端点。
+
+#### 课堂例题 8.5.5–8.5.6：人工降雨均值的 90% 下置信限。
+
+沿用 $n=26,\bar x=5.134,s=1.600$，$t_{25,0.9}=1.316$，所以
+
+$$a=5.134-1.316\frac{1.600}{\sqrt{26}}\approx4.721.$$
+
+**核对说明：** PPT 第 29 页给出 4.727，但使用该页写明的 1.316、1.600、26 和 5.134 重新计算约为 4.721；笔记保留原页结果的差异说明，不将其作为精确计算结果。单侧置信区间约为 $(4.721,+\infty)$。
+
+### 8.3.4 Pivotal Quantity（枢轴变量）
+
+**定义：** $V(\boldsymbol X,\theta)$ 可以含有样本和未知参数，但其抽样分布不依赖于未知参数。它是把未知参数从分布形式中消除、再通过不等式反解参数的工具。
+
+**定理 8.5.3：** 设 $V$ 的连续分布函数为 $G$，选取 $p_2-p_1=\gamma$，有 $P(G^{-1}(p_1)<V<G^{-1}(p_2))=\gamma$。若能写出目标参数 $g(\theta)=r(V,\boldsymbol X)$，且 $r$ 对 $V$ 严格单调，则将分位数代入可获得精确置信区间。若 $r$ 递减，必须交换端点顺序。
+
+**通用解题步骤：** 找到不含未知参数的分布 → 选中间概率或单侧概率 → 写枢轴不等式 → 通过移项/取倒数隔离待估参数 → 代入样本。
+
+#### 课堂例题 8.5.7：指数分布失效率（PPT 标注 Skip）。
+
+$T=X_1+X_2+X_3$，$\theta T\sim\operatorname{Gamma}(3,1)$，其分布与未知 $\theta$ 无关。若 $G$ 为此 Gamma 的 CDF，98% 上置信限为 $G^{-1}(0.98)/T=7.516/T$，仅作为枢轴变量的补充理解。
+
+#### 课堂例题 8.5.8：正态总体方差的置信区间。
+
+**题目：** $X_i\sim N(\mu,\sigma^2)$，$\mu$ 未知，利用 PPT 给出的枢轴 $V=(n-1)S^2/\sigma^2\sim\chi^2(n-1)$ 求 $\sigma^2$ 的置信区间（PPT 给出枢轴，以下补全反解）。
+
+令 $a=\chi^2_{n-1,\alpha/2}$、$b=\chi^2_{n-1,1-\alpha/2}$。由
+
+$$P\left(a<\frac{(n-1)S^2}{\sigma^2}<b\right)=1-\alpha$$
+
+取倒数并反解，得
+
+$$\boxed{\left(\frac{(n-1)S^2}{\chi^2_{n-1,1-\alpha/2}},\ \frac{(n-1)S^2}{\chi^2_{n-1,\alpha/2}}\right)}.$$
+
+**易错点：** 大分位数在下界的分母，小分位数在上界的分母。卡方分布不对称，不能写成均值加减同一个误差。
+
+**补充：** 若只求方差下限，用 $(n-1)S^2/\chi^2_{n-1,\gamma}$；若只求上限，用 $(n-1)S^2/\chi^2_{n-1,1-\gamma}$。标准差的区间可对方差区间两个端点分别开平方。
+
+#### 补充推导：两个独立正态总体方差比的置信区间。
+
+令 $R=S_1^2/S_2^2$，$\rho=\sigma_1^2/\sigma_2^2$，$d_1=n_1-1,d_2=n_2-1$。根据 8.2.3，$R/\rho\sim F(d_1,d_2)$，故等尾双侧区间为
+
+$$\boxed{\left(\frac R{F_{d_1,d_2,1-\alpha/2}},\ \frac R{F_{d_1,d_2,\alpha/2}}\right)}.$$
+
+这提供了对方差比的定量估计，而不是只判断两方差是否相同。它并不是方差差值的置信区间。该推导为 F 分布的应用扩展，不是 PPT 单独讲授的置信区间公式。
+
+### Chapter 8：置信区间公式速查
+
+以下 $\gamma=1-\alpha$，所有公式均使用左累计分位数。正态总体的精确区间需满足相应正态、独立抽样条件。
+
+| 目标 | 区间或置信限 | 适用条件 |
+|---|---|---|
+| $\mu$ | $\overline X\pm z_{1-\alpha/2}\sigma/\sqrt n$ | $\sigma$ 已知 |
+| $\mu$ | $\overline X\pm t_{n-1,1-\alpha/2}S/\sqrt n$ | $\sigma$ 未知 |
+| $\mu$ 下界/上界 | $\overline X\mp t_{n-1,\gamma}S/\sqrt n$（分别取减/加） | 单侧、$\sigma$ 未知 |
+| $\sigma^2$ | $((n-1)S^2/\chi^2_{n-1,1-\alpha/2},(n-1)S^2/\chi^2_{n-1,\alpha/2})$ | $\mu$ 未知 |
+| $\sigma_1^2/\sigma_2^2$ | $(R/F_{d_1,d_2,1-\alpha/2},R/F_{d_1,d_2,\alpha/2})$ | 两组独立正态样本（补充） |
+
+### 课堂作业定位（下册 PPT 第 34 页）
+
+- 教材 7.5（p.425）：1、4、6、9、10、11。
+- 教材 8.2（p.472）：1、9。
+- 教材 8.4（p.484）：2。
+
+作业编号为 PPT 原文，题干未全部随本次材料提供，不虚构原题；上册另展示了 EX.7.5.5 的 Poisson 例题，已在 7.5.3 解答。
+
+---
+
 # 跨章节公式速查
 
 | 问题类型 | 优先公式 | 先检查 |
@@ -1816,6 +2444,16 @@ $$\frac{T_n-np}{\sqrt{np(1-p)}}\xrightarrow{d}N(0,1).$$
 | 大样本偏差保证 | 切比雪夫 $\sigma^2/(n\varepsilon^2)$ | 是界不是精确概率 |
 | 大样本近似概率 | CLT 标准化与 $\Phi$ | 是近似，离散可修正连续性 |
 
+| 点估计：矩估计 | $E_\theta(X^j)=m_j$ | 矩是否存在，方程解是否可行 |
+| 点估计：MLE | $\widehat\theta=\arg\max_{\theta\in\Omega}L(\theta)$ | 参数空间、支撑、边界与全局最大值 |
+| 贝叶斯后验 | $\xi(\theta\mid\boldsymbol x)\propto L(\theta)\xi(\theta)$ | 区分似然与参数的后验密度 |
+| 无偏性 | $E_\theta(\widehat\theta)=\theta$ | 所有允许的参数值均成立 |
+| 比较估计误差 | $\mathrm{MSE}=\mathrm{Var}+\mathrm{Bias}^2$ | 有偏时不可只比较方差 |
+| 无偏样本方差 | $S^2=\sum_i(X_i-\overline X)^2/(n-1)$ | $n\ge2$，不要与 MLE 混淆 |
+| 正态总体均值，方差未知 | $(\overline X-\mu)/(S/\sqrt n)\sim t(n-1)$ | 正态独立样本 |
+| 正态总体方差，均值未知 | $(n-1)S^2/\sigma^2\sim\chi^2(n-1)$ | 卡方分位数反解时交换端点 |
+| 正态总体均值双侧区间 | $\overline X\pm t_{n-1,1-\alpha/2}S/\sqrt n$ | 方差未知；双侧各留 $\alpha/2$ |
+
 # 自测题（用来检验是否真的理解）
 
 1. 为什么两个互斥的正概率事件不可能独立？用定义证明。
@@ -1829,9 +2467,22 @@ $$\frac{T_n-np}{\sqrt{np(1-p)}}\xrightarrow{d}N(0,1).$$
 9. 如果样本均值是正态分布，是因为正态总体的精确性质还是 CLT 的近似性质？
 10. 为什么 $\overline X_n\xrightarrow P\mu$ 与 $\sqrt n(\overline X_n-\mu)/\sigma\xrightarrow d N(0,1)$ 不矛盾？
 
+11. 似然函数与后验密度有什么区别？均匀先验密度为 1 是什么意思？
+12. 对 $U(0,\theta)$ 分别求矩估计和 MLE；为何不能直接求导得到 MLE？
+13. 证明 $E(S^2)=\sigma^2$，并解释 $n-1$ 的来源。
+14. 为什么单个样本 $X_1$ 是均值的无偏估计量，却通常不一致？
+15. 由独立标准正态与卡方变量的构造，推导正态总体方差未知时的 t 统计量。
+16. 已知总体均值与未知总体均值时，估计总体方差的卡方自由度分别是多少？
+17. 写出两个独立正态样本的方差比枢轴，说明什么时候 $S_1^2/S_2^2$ 直接服从 F 分布。
+18. 90% 双侧置信区间与 90% 单侧置信区间分别应该查什么分位数？
+19. 频率学派置信区间与贝叶斯可信区间的概率含义有什么区别？（补充思考）
+20. 推导正态总体方差的双侧置信区间，并解释为什么大卡方分位数出现在下界分母。
+
 # 资料与覆盖说明
 
-- **课堂资料**：Chapter 1（94 页）、Chapter 2（59 页）、P&S-Chapter-3（141 页）、P&S-Chapter-4（89 页）、P&S-Chapter-5（3 页）、P&S-Chapter-6（55 页）。
-- **配套参考**：Morris H. DeGroot & Mark J. Schervish, *Probability and Statistics*, Fourth Edition，用户提供的电子教材。
+- **课堂资料**：Chapter 1（94 页）、Chapter 2（59 页）、P&S-Chapter-3（141 页）、P&S-Chapter-4（89 页）、P&S-Chapter-5（3 页）、P&S-Chapter-6（55 页）、P&S-Chapter-7&8（上，64 页）、P&S-Chapter-7&8（下，34 页）。
+- **配套参考**：Morris H. DeGroot & Mark J. Schervish, *Probability and Statistics*, Fourth Edition，原笔记使用的电子教材；本次补充 Chapter 7–8 以两份上传 PPT 为依据，未重新核对教材全文。
 - 上文以讲解概念、列式推导、常见例题和求解模板为主要目的。对部分原 PPT 使用图片、公式对象或表格而未能精确提取具体数值的例题，以**原编号和求解思路**记录，并明确不把示范数值冒充原题数值。
-- 本笔记不声称覆盖教材中**未由这六份 PPT 授课**的全部内容；例如教材第 5 章 Gamma/Beta 分布、教材第 6 章连续性修正专节等，不作为独立课堂章节展开。
+- 本笔记不声称覆盖教材中**未由这八份 PPT 授课**的全部内容；例如教材第 5 章 Gamma/Beta 分布、教材第 6 章连续性修正专节等，不作为独立课堂章节展开。
+
+- Chapter 7–8 中的补充推导与 PPT 选学内容已标注；没有提供题干的教材作业仅列编号。原 Chapter 1–6 正文保留，未做逐题重新校验。
