@@ -2023,6 +2023,421 @@ $$
 - **自测**：增加光强与增加频率对光电效应分别影响什么？康普顿散射角变大时波长如何变化？为什么氢原子第 3 激发态是 $n=4$？
 
 ---
+## 第 34 章：量子力学（Quantum Mechanics）
+
+> **课件主线**：量子力学的建立背景 → 波函数及其统计诠释（双缝概率干涉）→ 海森堡不确定性原理 → 决定论与概率论之争（哥本哈根诠释）→ 自由粒子与薛定谔方程 → 一维无限深方势阱（驻波、能级量子化、零点能与例题）→ 有限深势阱与量子隧穿效应（扫描隧道显微镜 STM 拓展）。以下定量推导与作业题解答均依据课件补全了完整数学步骤，配图为重绘示意图。
+
+### 34-1 量子力学的建立（Quantum Mechanics — A New Theory）
+
+- **历史背景**：20 世纪 20 年代，在黑体辐射、光电效应、玻尔模型及德布罗意物质波的推动下，薛定谔（E. Schrödinger）、海森堡（W. Heisenberg）、玻恩（M. Born）、玻尔（N. Bohr）等物理学家共同奠定了现代量子力学的基础（1927 年第五届索尔维会议标志着量子力学理论框架的成熟）[cite: 2]。
+- **核心跨越**：经典物理用确定的轨道 $\vec r(t)$ 描述宏观物体；量子力学则用**波函数 $\Psi(\vec r,t)$** 描述微观粒子的量子态，物理量的预测本质上是概率性的[cite: 2]。
+
+---
+
+### 34-2 波函数及其统计诠释（The Wave Function and Its Interpretation）
+
+1. **波函数的引入**：德布罗意波长 $\lambda=h/p$ 表明微观粒子具有波动性，量子力学引入复值波函数 $\Psi(x,y,z,t)$ 作为物质波的“波幅”[cite: 2]。波函数本身不可直接测量，一般为复数[cite: 2]。
+2. **玻恩统计诠释（Born Interpretation）**：
+   类比电磁波能量密度 $u\propto E^2$（光子数密度 $\rho_N\propto E^2$），某时刻在空间某点附近体积元 $\mathrm dV$ 内找到粒子的概率为
+   $$
+   \mathrm dP=|\Psi(\vec r,t)|^2\,\mathrm dV=\Psi^*\Psi\,\mathrm dV,
+   $$
+   其中 $\Psi^*$ 为 $\Psi$ 的复共轭，$|\Psi|^2$ 称为**概率密度**（单位体积内的概率）[cite: 2]。一维情况下，$|\Psi(x,t)|^2\,\mathrm dx$ 表示在 $[x,x+\mathrm dx]$ 区间内找到粒子的概率[cite: 2]。
+3. **归一化条件（Normalization Condition）**：
+   粒子必然存在于全空间的某一处，因此全空间总概率必须为 $1$[cite: 2]：
+   $$
+   \boxed{\int_{\text{all space}}|\Psi|^2\,\mathrm dV=1}\qquad\text{（一维：}\boxed{\int_{-\infty}^{+\infty}|\Psi(x,t)|^2\,\mathrm dx=1}\text{）}.
+   $$
+4. **双缝干涉与概率波叠加**：
+
+![双缝干涉实验与概率密度分布](./_assets/physics/ch34-ex01.png)
+
+   - 单个电子或光子逐个射向双缝 $S_1,S_2$ 时，接收屏上每次只出现一个局域亮点（体现**粒子性**）；当累积大量粒子（如 $7 \to 100 \to 70\,000$ 个）后，屏上呈现出明暗相间的干涉条纹（体现**波动性**）[cite: 2]。
+   - **概率叠加规则**：设仅开缝 $S_1$ 时波函数为 $\Psi_1$，仅开缝 $S_2$ 时为 $\Psi_2$。两缝同时打开时，总概率密度为**波函数先叠加再取模平方**，而非经典概率直接相加[cite: 2]：
+     $$
+     \boxed{P_{12}=|\Psi_1+\Psi_2|^2=|\Psi_1|^2+|\Psi_2|^2+2\operatorname{Re}(\Psi_1^*\Psi_2)=P_1+P_2+\text{干涉项}}.
+     $$
+   - 若通过实验探测粒子究竟经过哪一条缝，相干性被破坏，干涉项消失，分布退化为经典叠加 $P_1+P_2$。
+
+---
+
+### 34-3 海森堡不确定性原理（Heisenberg Uncertainty Principle）
+
+#### 1. 物理图像与推导思路（光子观测电子思想实验）
+
+用波长为 $\lambda$ 的光子去测定电子的位置，光学衍射分辨率限制了位置测量精度：$\Delta x\approx\lambda$。与此同时，光子与电子发生康普顿碰撞，传递给电子的动量不确定度约为 $\Delta p_x\approx p_\gamma=h/\lambda$。两者相乘得 $\Delta x\cdot\Delta p_x\approx h$[cite: 2]。
+
+#### 2. 不确定性关系式
+
+对于任意微观粒子，其位置与对应方向动量不可能同时具有任意高的确定度[cite: 2]：
+
+$$
+\boxed{(\Delta x)(\Delta p_x)\ge\hbar},\qquad \hbar=\frac{h}{2\pi}\approx1.055\times10^{-34}\,\mathrm{J\,s}
+$$
+
+（注：严格统计标准差定义下为 $\sigma_x\sigma_{p_x}\ge\hbar/2$，本课程课件统一采用量级形式 $(\Delta x)(\Delta p_x)\ge\hbar$）[cite: 2]。
+
+其他共轭物理量的不确定性关系：
+- **能量—时间不确定性**（解释激发态能级自然宽度与短寿命粒子能量展宽）：
+  $$
+  \boxed{(\Delta E)(\Delta t)\ge\hbar}.
+  $$
+- **角动量—角位置不确定性**：
+  $$
+  \boxed{(\Delta L_z)(\Delta\phi)\ge\hbar}.
+  $$
+
+#### 3. 核心性质与物理推论
+
+1. **波粒二象性的必然结果**：局域化的波包必然由多种波数（动量）的平面波叠加而成；$\Delta x$ 越小，波包越窄，所需动量谱 $\Delta p$ 就越宽[cite: 2]。
+2. **内禀属性**：不确定性是微观物质波自身的**固有本质**，而非测量仪器精度不足或操作误差所致[cite: 2]。
+3. **经典与量子界限的判据**：若算出的 $\Delta x$ 远小于物体自身尺度，经典力学足够精确；若 $\Delta x$ 与系统特征尺度相当甚至更大，则必须使用量子力学[cite: 2]。
+4. **微观粒子不会在势阱中完全静止**：即使在绝对零度 $T=0\,\mathrm K$，若粒子完全静止（$\Delta p=0$），则 $\Delta x\to\infty$，违背束缚在有限空间的条件，因此束缚态必然存在非零的**零点能（Zero-point energy）**[cite: 2]。
+
+#### 课件例题与思考题（34-3）
+
+##### 例题 34-1：宏观棒球与微观电子的位置不确定度（课件 Example 1，第 11 页）
+
+**题目**：计算下列两物体在速率为 $v=50\,\mathrm{m/s}$、速率测量相对精度为 $0.3\%$ 时的最小位置不确定度 $\Delta x$：(a) 质量为 $150\,\mathrm g$ 的棒球；(b) 电子（$m_e=9.11\times10^{-31}\,\mathrm{kg}$）。若电子速率为 $10^8\,\mathrm{m/s}$（精度仍为 $0.3\%$），结果又如何？[cite: 2]
+
+**思路**：动量不确定度 $\Delta p=m\Delta v=mv\times0.3\%$，代入 $\Delta x\ge\hbar/\Delta p$ 比较量级[cite: 2]。
+
+**解答**：
+- **(a) 棒球**（$m=0.15\,\mathrm{kg}$）：
+  $$
+  \Delta p=(0.15\,\mathrm{kg})(50\,\mathrm{m/s})(0.003)=2.25\times10^{-2}\,\mathrm{kg\,m/s},
+  $$
+  $$
+  \Delta x\ge\frac{\hbar}{\Delta p}=\frac{1.055\times10^{-34}}{2.25\times10^{-2}}\approx\boxed{4.7\times10^{-33}\,\mathrm m}.
+  $$
+  该尺度远小于原子核（$\sim10^{-15}\,\mathrm m$），完全可忽略量子限制，经典力学适用[cite: 2]。
+- **(b) 电子**（$v=50\,\mathrm{m/s}$）：
+  $$
+  \Delta p=(9.11\times10^{-31}\,\mathrm{kg})(50\,\mathrm{m/s})(0.003)\approx1.37\times10^{-31}\,\mathrm{kg\,m/s},
+  $$
+  $$
+  \Delta x\ge\frac{1.055\times10^{-34}}{1.37\times10^{-31}}\approx\boxed{7.7\times10^{-4}\,\mathrm m=0.77\,\mathrm{mm}}.
+  $$
+  位置不确定度高达毫米量级，远大于原子尺度，**必须使用量子力学**[cite: 2]。
+- **扩展追问（$v=10^8\,\mathrm{m/s}$ 的电子，非相对论近似估算）**：
+  $$
+  \Delta p\approx(9.11\times10^{-31})(10^8)(0.003)=2.73\times10^{-25}\,\mathrm{kg\,m/s}
+  \quad\Longrightarrow\quad
+  \Delta x\ge\boxed{3.86\times10^{-10}\,\mathrm m=0.386\,\mathrm{nm}}.
+  $$
+  此不确定度仍与原子直径（$\sim0.1\,\mathrm{nm}$）同量级，量子效应依然显著（严格计算还需考虑相对论因子 $\gamma\approx1.06$）[cite: 2]。
+
+##### 思考题 34-2：单缝电子衍射验证不确定性关系（课件 Thinking，第 12 页）
+
+![单缝电子衍射与不确定性原理](./_assets/physics/ch34-ex02.png)
+
+**题目**：一束动量为 $p$ 的电子垂直入射到宽度为 $a$ 的单缝上，证明接收屏上中央亮纹的展宽满足不确定性关系 $\Delta x\,\Delta p_x\approx h$[cite: 2]。
+
+**解答**：
+1. 电子通过狭缝时，横向位置不确定度由缝宽决定：$\Delta x=a$[cite: 2]。
+2. 电子德布罗意波长为 $\lambda=h/p$。根据单缝衍射第一级极小（暗纹）条件：
+   $$
+   a\sin\theta=\lambda=\frac{h}{p}.
+   $$
+3. 绝大多数电子落在中央亮纹 $[-\theta,+\theta]$ 内，因此电子穿过狭缝后获得的横向动量不确定度约为
+   $$
+   \Delta p_x\approx p\sin\theta=p\cdot\frac{h}{pa}=\frac{h}{a}.
+   $$
+4. 两者相乘得
+   $$
+   \boxed{\Delta x\,\Delta p_x\approx a\cdot\frac{h}{a}=h\ge\hbar}.
+   $$
+   **结论**：狭缝越窄（$\Delta x$ 越小），中央亮纹散得越开（$\Delta p_x$ 越大）[cite: 2]。
+
+---
+
+### 34-4 哲学意义：概率论与决定论（Probability vs Determinism）
+
+- **哥本哈根诠释（Copenhagen Interpretation）**：以玻尔和海森堡为代表，认为波函数是对微观体系的完备描述，概率性是自然界的内在属性，测量导致波函数坍缩[cite: 2]。
+- **爱因斯坦与玻尔的争论**：爱因斯坦坚信经典决定论，提出名言 *“God does not play dice with the universe（上帝不掷骰子）”*；玻尔回应 *“Don't tell God what he can and can't do（不要告诉上帝该怎么做）”*，并指出 *“Anyone who is not shocked by quantum theory has not understood it”*[cite: 2]。
+- 后续贝尔不等式实验检验支持了量子力学的非局域概率预言。
+
+---
+
+### 34-5 自由粒子（Free Particles）
+
+沿 $+x$ 方向运动、具有确定能量 $E$ 和动量 $p$ 的非相对论自由粒子（$U(x)=0$），对应德布罗意波长 $\lambda=h/p$ 和频率 $f=E/h$。将其写为复指数形式的平面物质波[cite: 2]：
+
+$$
+\boxed{\Psi(x,t)=A e^{-\frac{i}{\hbar}(Et-px)}=A e^{i(kx-\omega t)}},\qquad k=\frac{p}{\hbar},\ \omega=\frac{E}{\hbar}.
+$$
+
+对 $\Psi(x,t)$ 分别求空间二阶偏导与时间一阶偏导[cite: 2]：
+
+$$
+\frac{\partial^2\Psi}{\partial x^2}=-\frac{p^2}{\hbar^2}\Psi,\qquad
+\frac{\partial\Psi}{\partial t}=-\frac{iE}{\hbar}\Psi\implies i\hbar\frac{\partial\Psi}{\partial t}=E\Psi.
+$$
+
+利用非相对论自由粒子能量—动量关系 $E=\dfrac{p^2}{2m}$，直接得到一维自由粒子含时薛定谔方程[cite: 2]：
+
+$$
+-\frac{\hbar^2}{2m}\frac{\partial^2\Psi}{\partial x^2}=i\hbar\frac{\partial\Psi}{\partial t}.
+$$
+
+#### 课件互动选择题（34-5，第 16 页）
+
+**题目**：考虑一维自由粒子的波函数 $\Psi(x,t)=A e^{-\frac{i}{\hbar}(Et-px)}$，在给定时刻 $t$，在何处找到该粒子的概率最大？(A) $x=0$；(B) 较小的非零 $x$；(C) 较大的 $x$；(D) 沿 $x$ 轴处处等概率[cite: 2]。
+
+**解答**：计算概率密度：
+$$
+|\Psi(x,t)|^2=\Psi^*\Psi=\left(A^* e^{+\frac{i}{\hbar}(Et-px)}\right)\left(A e^{-\frac{i}{\hbar}(Et-px)}\right)=|A|^2=\text{常数}.
+$$
+概率密度与 $x$ 无关，因此沿 $x$ 轴**处处等概率**，选 **(D)**[cite: 2]。（注：这也体现了不确定性原理——确定动量 $\Delta p=0$ 导致位置完全不确定 $\Delta x\to\infty$，理想平面波在全空间不可归一化。）
+
+---
+
+### 34-6 薛定谔方程（The Schrödinger Equation）
+
+#### 1. 含时薛定谔方程（Time-Dependent Schrödinger Equation）
+
+在势能场 $U(\vec r,t)$ 中运动的非相对论粒子，满足薛定谔波动方程（量子力学基本公设，不可由经典力学推导，需由实验检验）[cite: 2]：
+
+$$
+\boxed{i\hbar\frac{\partial\Psi(\vec r,t)}{\partial t}=\left(-\frac{\hbar^2}{2m}\nabla^2+U(\vec r,t)\right)\Psi(\vec r,t)=\hat H\Psi(\vec r,t)}
+$$
+
+其中哈密顿算符（总能量算符）为 $\hat H=-\dfrac{\hbar^2}{2m}\nabla^2+U$[cite: 2]。一维形式为[cite: 2]：
+
+$$
+-\frac{\hbar^2}{2m}\frac{\partial^2\Psi(x,t)}{\partial x^2}+U(x,t)\Psi(x,t)=i\hbar\frac{\partial\Psi(x,t)}{\partial t}.
+$$
+
+#### 2. 定态薛定谔方程（Time-Independent Schrödinger Equation）
+
+当势能 $U(\vec r)$ **不显含时间**时，使用分离变量法设 $\Psi(\vec r,t)=\psi(\vec r)f(t)$，代入含时方程并分离变量，分离常数即系统总能量 $E$[cite: 2]：
+
+$$
+f(t)=e^{-iEt/\hbar},\qquad \Psi(\vec r,t)=\psi(\vec r)e^{-iEt/\hbar}.
+$$
+
+空间波函数 $\psi(\vec r)$ 满足**定态薛定谔方程**[cite: 2]：
+
+$$
+\boxed{\left(-\frac{\hbar^2}{2m}\nabla^2+U(\vec r)\right)\psi(\vec r)=E\psi(\vec r)}\qquad\text{（一维：}\boxed{-\frac{\hbar^2}{2m}\frac{\mathrm d^2\psi}{\mathrm dx^2}+U(x)\psi=E\psi}\text{）}.
+$$
+
+#### 3. 定态与波函数的标准条件
+
+- **定态（Stationary State）**：概率密度 $|\Psi(\vec r,t)|^2=|\psi(\vec r)e^{-iEt/\hbar}|^2=|\psi(\vec r)|^2$ **不随时间变化**，能量具有确定本征值 $E$[cite: 2]。
+- **叠加态**：一般量子态可表示为多个定态的线性组合 $\Psi=\sum_n c_n\psi_n e^{-iE_n t/\hbar}$[cite: 2]。
+- **物理波函数的三项基本要求**（标准条件）：**单值、连续、有限（平方可积以保证可归一化）**；在有限势跃处一阶导数 $\mathrm d\psi/\mathrm dx$ 也须连续[cite: 2]。
+
+---
+
+### 34-8 一维无限深方势阱（Particle in an Infinitely Deep Square Well Potential）
+
+又称“刚性盒子（Rigid Box）”模型[cite: 2]。势能函数定义为[cite: 2]：
+
+$$
+U(x)=
+\begin{cases}
+0,&0<x<L,\\
+\infty,&x\le0\ \text{或}\ x\ge L.
+\end{cases}
+$$
+
+#### 1. 求解定态薛定谔方程
+
+- **阱外**（$x\le0$ 或 $x\ge L$）：势能无穷大，粒子无法进入，故 $\psi(x)=0$[cite: 2]。
+- **阱内**（$0<x<L$）：$U(x)=0$，方程化为
+  $$
+  -\frac{\hbar^2}{2m}\frac{\mathrm d^2\psi}{\mathrm dx^2}=E\psi
+  \quad\Longrightarrow\quad
+  \frac{\mathrm d^2\psi}{\mathrm dx^2}+k^2\psi=0,\qquad k^2=\frac{2mE}{\hbar^2}.
+  $$
+  通解为 $\psi(x)=A\sin(kx)+B\cos(kx)$[cite: 2]。
+- **应用边界连续性条件**：
+  1. $\psi(0)=0\implies B=0$[cite: 2]。
+  2. $\psi(L)=0\implies A\sin(kL)=0$。为排除平庸解 $A=0$，必须有 $kL=n\pi$（$n=1,2,3,\ldots$；$n=0$ 会导致 $\psi\equiv0$，舍去）[cite: 2]。
+- **归一化确定常数 $A$**：
+  $$
+  \int_0^L |A|^2\sin^2\left(\frac{n\pi x}{L}\right)\mathrm dx=|A|^2\cdot\frac L2=1
+  \quad\Longrightarrow\quad
+  A=\sqrt{\frac2L}.
+  $$
+
+#### 2. 能量本征值与归一化本征波函数
+
+$$
+\boxed{E_n=\frac{n^2\pi^2\hbar^2}{2mL^2}=\frac{n^2h^2}{8mL^2}=n^2E_1},\qquad n=1,2,3,\ldots
+$$
+
+$$
+\boxed{\psi_n(x)=\sqrt{\frac2L}\sin\left(\frac{n\pi x}{L}\right)},\qquad 0<x<L.
+$$
+
+#### 3. 重要物理结论与图像对比
+
+![一维无限深势阱波函数与概率密度](./_assets/physics/ch34-ex03.png)
+
+1. **能量量子化**：能级离散分布，随 $n^2$ 增长（$E_1, 4E_1, 9E_1, 16E_1,\ldots$），相邻能级间距 $\Delta E=E_{n+1}-E_n=(2n+1)E_1$ 随 $n$ 增大而变宽[cite: 2]。
+2. **零点能（Zero-Point Energy）**：最低能量为基态（$n=1$）能量 $E_1=\dfrac{h^2}{8mL^2}>0$，微观粒子在势阱中永不静止[cite: 2]。
+3. **驻波与概率分布**：波函数如同两端固定的弦驻波，阱宽恰好容纳半波长的整数倍：$L=n\dfrac{\lambda_n}{2}\implies \lambda_n=\dfrac{2L}{n}$，与德布罗意波长 $\lambda_n=h/p_n=h/\sqrt{2mE_n}=2L/n$ 完全自洽[cite: 2]。
+4. **概率密度非均匀**：经典粒子在盒内各处等概率；量子粒子在节点处（如 $n=2$ 的 $x=L/2$ 处）概率密度为零，仅当 $n\to\infty$ 时（对应原理），局域平均概率趋于经典均匀分布 $1/L$[cite: 2]。
+5. **与不确定性原理一致**：阱内 $\Delta x\le L$，动量大小 $p_n=nh/(2L)$（方向正负不定，故 $\Delta p\sim nh/L$），满足 $\Delta x\,\Delta p\sim nh/2\ge\hbar$[cite: 2]。
+
+#### 课件例题、选择题与课后作业（34-8）
+
+##### 互动选择题 34-3：势阱宽度突然加倍（课件第 26 页）
+
+**题目**：粒子处于宽度为 $L$ 的一维无限深势阱中，若阱宽突然增大到 $2L$，势阱的允许能级如何变化？(A) 不变；(B) 能级间距变大；(C) 能级间距变小[cite: 2]。
+
+**解答**：由 $E_n=\dfrac{n^2h^2}{8mL^2}\propto\dfrac{1}{L^2}$，当 $L\to 2L$ 时，所有能级均降低为原来的 $1/4$，能级整体向下挤压、**彼此更靠近（间距变小）**，选 **(C)**[cite: 2]。
+
+##### 例题 34-4：电子在一维无限深势阱中的能级与跃迁光子波长（课件 Example 2，第 27 页）
+
+**题目**：一电子被束缚在宽度 $L=0.1\,\mathrm{nm}$ 的一维无限深势阱中，求基态（$n=1$）和第一激发态（$n=2$）的能量；若电子从 $n=2$ 跃迁回 $n=1$，辐射光子的波长 $\lambda$ 是多少？[cite: 2]
+
+**解答**：
+1. **基态能量**（$m_e=9.11\times10^{-31}\,\mathrm{kg}$，$L=1.0\times10^{-10}\,\mathrm m$）：
+   $$
+   E_1=\frac{h^2}{8m_eL^2}=\frac{(6.626\times10^{-34})^2}{8(9.11\times10^{-31})(1.0\times10^{-10})^2}
+   =6.03\times10^{-18}\,\mathrm J=\boxed{37.7\,\mathrm{eV}}.
+   $$
+2. **第一激发态能量**（$n=2$）：
+   $$
+   E_2=2^2E_1=4\times37.7\,\mathrm{eV}=\boxed{151\,\mathrm{eV}}.
+   $$
+3. **跃迁辐射光子波长**（补充课件提问完整计算）：
+   $$
+   \Delta E=E_2-E_1=3E_1=113.1\,\mathrm{eV}=1.81\times10^{-17}\,\mathrm J,
+   $$
+   $$
+   \lambda=\frac{hc}{\Delta E}=\frac{(6.626\times10^{-34})(3.00\times10^8)}{1.81\times10^{-17}}
+   \approx\boxed{1.10\times10^{-8}\,\mathrm m=11.0\,\mathrm{nm}}\quad\text{（极紫外波段）}.
+   $$
+
+##### 例题 34-5：$n=3$ 定态的最大概率密度位置与区间概率（课件 Example 3，第 28–29 页）
+
+**题目**：粒子处于一维无限深势阱的 $n=3$ 态，即 $\psi_3(x)=\sqrt{\dfrac2L}\sin\left(\dfrac{3\pi x}{L}\right)$。(a) 粒子在哪些位置具有最大概率密度？(b) 在 $0<x<L/4$ 区域内找到粒子的概率是多少？[cite: 2]
+
+**解答**：
+- **(a) 最大概率密度位置**：
+  概率密度为
+  $$
+  |\psi_3(x)|^2=\frac2L\sin^2\left(\frac{3\pi x}{L}\right).
+  $$
+  当 $\sin^2\left(\dfrac{3\pi x}{L}\right)=1$，即 $\dfrac{3\pi x}{L}=\dfrac{\pi}{2},\,\dfrac{3\pi}{2},\,\dfrac{5\pi}{2}$ 时取极大值（满足 $\frac{\mathrm d}{\mathrm dx}|\psi|^2=0$ 且 $\frac{\mathrm d^2}{\mathrm dx^2}|\psi|^2<0$）[cite: 2]：
+  $$
+  \boxed{x=\frac L6,\ \frac L2,\ \frac{5L}{6}}.
+  $$
+- **(b) 区间 $0<x<L/4$ 内的概率**：
+  利用半角公式 $\sin^2\alpha=\dfrac{1-\cos2\alpha}{2}$ 积分[cite: 2]：
+  $$
+  \begin{aligned}
+  P\left(0<x<\frac L4\right)
+  &=\int_0^{L/4}|\psi_3(x)|^2\,\mathrm dx
+  =\int_0^{L/4}\frac2L\sin^2\left(\frac{3\pi x}{L}\right)\mathrm dx \\
+  &=\frac1L\int_0^{L/4}\left[1-\cos\left(\frac{6\pi x}{L}\right)\right]\mathrm dx
+  =\frac1L\left[x-\frac{L}{6\pi}\sin\left(\frac{6\pi x}{L}\right)\right]_0^{L/4} \\
+  &=\frac14-\frac{1}{6\pi}\sin\left(\frac{3\pi}{2}\right)
+  =\boxed{\frac14+\frac{1}{6\pi}\approx0.303}.
+  \end{aligned}
+  $$
+  **对比**：经典粒子在 $[0,L/4]$ 内的概率恒为 $1/4=0.25$，而量子体系在 $n=3$ 态时为 $0.303$[cite: 2]。
+
+##### 例题 34-6（课件 Homework）：非本征波函数的归一化与区间概率（课件第 30 页）
+
+**题目**：一粒子被束缚在 $0<x<L$ 的一维无限深势阱中，某时刻其波函数为 $\psi(x)=Cx(L-x)$（$0<x<L$，阱外为零），其中 $C$ 为常数。求在 $0<x<L/3$ 区域内找到粒子的概率[cite: 2]。
+
+**思路**：课件未直接给出归一化常数 $C$，因此**第一步必须先利用全空间归一化条件 $\int_0^L|\psi(x)|^2\,\mathrm dx=1$ 求出 $|C|^2$**，第二步再对 $[0,L/3]$ 积分[cite: 2]。
+
+**解答**：
+1. **归一化求 $|C|^2$**：
+   $$
+   \int_0^L |C|^2 x^2(L-x)^2\,\mathrm dx
+   =|C|^2\int_0^L\left(L^2x^2-2Lx^3+x^4\right)\mathrm dx
+   =|C|^2 L^5\left(\frac13-\frac24+\frac15\right)
+   =\frac{|C|^2 L^5}{30}=1,
+   $$
+   故 $\boxed{|C|^2=\dfrac{30}{L^5}}$。
+2. **计算 $0<x<L/3$ 的概率**：
+   $$
+   \begin{aligned}
+   P\left(0<x<\frac L3\right)
+   &=\frac{30}{L^5}\int_0^{L/3}\left(L^2x^2-2Lx^3+x^4\right)\mathrm dx \\
+   &=\frac{30}{L^5}\left[\frac{L^2 x^3}{3}-\frac{2L x^4}{4}+\frac{x^5}{5}\right]_0^{L/3}
+   =30\left[\frac{1}{3\cdot 27}-\frac{1}{2\cdot 81}+\frac{1}{5\cdot 243}\right] \\
+   &=30\left(\frac{1}{81}-\frac{1}{162}+\frac{1}{1215}\right)
+   =30\cdot\frac{15-7.5+1}{1215}
+   =\frac{255}{1215}=\boxed{\frac{17}{81}\approx0.210}.
+   \end{aligned}
+   $$
+   **易错点**：切勿忘记先做归一化；注意该波函数关于 $x=L/2$ 对称，因其在两端接近零、中央鼓起，所以靠近左壁的 $[0,L/3]$ 概率（$0.210$）小于经典均匀分布的 $1/3$（$0.333$）。
+
+---
+
+### *34-9 有限深势阱（Finite Potential Well，选学）
+
+![有限深势阱渗透与量子隧穿示意图](./_assets/physics/ch34-ex04.png)
+
+实际物理势阱的势垒高度 $U_0$ 有限[cite: 2]：
+
+$$
+U(x)=
+\begin{cases}
+0,&0<x<L\quad\text{（Region II，阱内）},\\
+U_0,&x\le0\ \text{或}\ x\ge L\quad\text{（Region I, III，阱外）}.
+\end{cases}
+$$
+
+对于束缚态（$0<E<U_0$）：
+- **经典物理**：粒子动能不足以越过势垒，严格被囚禁在 $0<x<L$ 内，阱外概率严格为零[cite: 2]。
+- **量子力学**：阱外区域定态方程为 $\dfrac{\mathrm d^2\psi}{\mathrm dx^2}=\alpha^2\psi$，其中 $\alpha=\sqrt{\dfrac{2m(U_0-E)}{\hbar^2}}$。为保证波函数有限且在边界 $x=0,L$ 处 $\psi$ 与 $\mathrm d\psi/\mathrm dx$ 连续，阱外波函数呈**指数衰减的倏逝波（Exponential Tail）**：
+  $$
+  \psi_{\text{I}}(x)\propto e^{+\alpha x}\ (x\le0),\qquad \psi_{\text{III}}(x)\propto e^{-\alpha(x-L)}\ (x\ge L).
+  $$
+- **物理后果**：
+  1. 粒子有一定概率**渗透（Penetrate）**进入经典禁区（穿透深度 $\delta\sim1/\alpha$）[cite: 2]。
+  2. 相比同宽度的无限深势阱，由于波函数向阱外展宽、有效波长变长，有限深势阱的**束缚态能级更低**，且只存在有限个分立束缚态能级。
+
+---
+
+### *34-10 量子隧穿效应（Tunneling through a Barrier，选学）
+
+当能量为 $E$ 的微观粒子入射到高度为 $U_0$（$E<U_0$）、宽度为 $L$ 的有限厚势垒时：
+- **经典物理**：粒子必然被完全反射（透射率 $T=0$）[cite: 2]。
+- **量子力学**：波函数在势垒内（$0\le x\le L$）呈指数衰减，若势垒足够薄，波函数在 $x=L$ 处尚未衰减为零，从而在另一侧（Region 3）恢复为振幅较小的传播波，即**量子隧穿（Quantum Tunneling）**[cite: 2]。
+- **近似透射系数（Transmission Coefficient）**（当 $GL\gg1$ 时）[cite: 2]：
+  $$
+  \boxed{T\approx e^{-2GL}},\qquad \boxed{G=\sqrt{\frac{2m(U_0-E)}{\hbar^2}}}.
+  $$
+  透射率 $T$ 对势垒宽度 $L$、势垒高度差 $(U_0-E)$ 以及粒子质量 $m$ 呈**指数级敏感**：电子质量远小于质子或宏观物体，因此电子最容易发生显著隧穿；宏观物体（如人穿墙）的 $GL$ 极大，$T\approx0$，不可能观测到穿墙[cite: 2]。
+
+**典型应用（课件拓展）**：
+- **扫描隧道显微镜（STM，1981 年发明，1986 年诺贝尔物理学奖）**：金属针尖与样品表面之间隔着极窄真空间隙（相当于势垒）。施加微小偏压后产生隧道电流 $I\propto e^{-2GL}$，间隙宽度 $L$ 仅改变 $0.1\,\mathrm{nm}$，隧道电流就会变化一个数量级，从而实现**原子级分辨率的表面形貌成像**，甚至可用针尖逐个操纵表面铁原子排布（如量子围栏）[cite: 2]。
+- **其他重要物理实例**：原子核 $\alpha$ 衰变、太阳内部质子—质子核聚变、隧道二极管（Esaki 二极管）与闪存（Flash Memory）浮栅注入。
+
+---
+
+### 第 34 章易错点与复习自测
+
+| 易错认识 | 正确判断 |
+| --- | --- |
+| 双缝实验中两缝同时打开，总概率等于两缝单独打开的概率之和 $P_1+P_2$ | 错误。量子力学中**概率幅（波函数）先叠加再取模平方**：$P_{12}=\|\Psi_1+\Psi_2\|^2=P_1+P_2+\text{干涉项}$[cite: 2] |
+| 不确定性原理是因为测量仪器不够精密造成的 | 错误。它是波粒二象性决定的**自然界内禀规律**，与仪器好坏无关[cite: 2] |
+| 粒子在无限深势阱的基态（$n=1$）能量为零 | 错误。最低能量为**零点能** $E_1=h^2/(8mL^2)>0$，微观粒子不能完全静止[cite: 2] |
+| 粒子在无限深势阱内任意位置出现的概率相同 | 仅经典粒子如此；量子定态概率密度为 $\frac{2}{L}\sin^2(n\pi x/L)$，存在节点（概率为零的点）[cite: 2] |
+| 给定任意波函数 $\psi(x)=Cx(L-x)$ 可以直接积分求区间概率 | 必须先用 $\int_0^L\|\psi\|^2\,\mathrm dx=1$ 求出归一化常数 $\|C\|^2$[cite: 2] |
+| 能量 $E<U_0$ 时，粒子绝对不可能穿过势垒 | 经典禁区内波函数指数衰减，当势垒较薄时存在非零透射率 $T\approx e^{-2GL}$（量子隧穿）[cite: 2] |
+
+**复习自测**：
+1. 为什么在单电子双缝实验中，逐个发射电子仍会在长期累积后形成干涉条纹？若在缝旁放置探测器确定电子路径，条纹会发生什么变化？
+2. 试用单缝衍射公式 $a\sin\theta=\lambda$ 和德布罗意关系 $\lambda=h/p$ 简要推导 $\Delta x\,\Delta p_x\approx h$[cite: 2]。
+3. 一维无限深势阱中，为什么量子数 $n$ 不能取 $0$ 或负整数？
+4. 为什么扫描隧道显微镜（STM）对针尖与样品表面距离的微小变化极其敏感？
+
+### 第 34 章课件对应表
+
+| 课件文件 | 本笔记章节 | 已覆盖的主要知识点与例题 |
+| --- | --- | --- |
+| `Ch34 Quantum mechanics.pptx` | 第 34 章 | 波函数统计诠释与双缝干涉（幻灯片 5–7）、不确定性原理与 Example 1 / 单缝衍射思考题（幻灯片 8–12）、哥本哈根诠释（幻灯片 13）、自由粒子与薛定谔方程（幻灯片 14–19）、无限深势阱与 Example 2–3 / Homework（幻灯片 20–30）、有限深势阱与量子隧穿 / STM（幻灯片 31–35）[cite: 2] |
 
 ## 第 35 章：原子的量子力学（Quantum Mechanics of Atoms）
 
