@@ -30,8 +30,9 @@ tags:
 | 极限定理 | 第 6 章：大数定律与中心极限定理 | `P&S-Chapter-6.ppt` | 已整理 |
 | 参数估计 | 第 7 章：点估计（贝叶斯、矩估计、MLE）与优良性准则 | `P&S-Chapter-7&8(上/下).ppt` | 已整理 |
 | 抽样分布与区间估计 | 第 8 章：四大抽样分布、置信区间与枢轴变量 | `P&S-Chapter-7&8(下).ppt` | 已整理 |
+| 假设检验 | 第 9 章：假设检验的基本概念、功效函数、$p$-value、$t$ 检验与 $F$ 检验 | `P&S-Chapter-9.ppt` | 已整理 |
 
-**全书知识脉络**：随机事件与条件概率 → 用随机变量与分布刻画随机性 → 用期望/方差/协方差提炼数字特征 → 大样本下的极限规律（LLN / CLT）→ 由样本反推总体参数（点估计 + 抽样分布 + 置信区间）。
+**全书知识脉络**：随机事件与条件概率 → 用随机变量与分布刻画随机性 → 用期望/方差/协方差提炼数字特征 → 大样本下的极限规律（LLN / CLT）→ 由样本反推总体参数（点估计 + 抽样分布 + 置信区间）→ 利用样本证据对总体参数假设做出统计决策（假设检验）。
 
 ---
 
@@ -1540,7 +1541,432 @@ $$
 \boxed{\left(\frac{\sum_{i=1}^n(X_i-\bar X_n)^2}{c_2},\ \frac{\sum_{i=1}^n(X_i-\bar X_n)^2}{c_1}\right).}
 $$
 
+## 第 9 章：假设检验（Testing Hypotheses）
+
+> **课件主线**：假设检验基本思想（小概率原理）与原假设/备择假设 → 简单假设与复合假设、单边与双边检验 → 检验统计量、拒绝域与功效函数 → 两类错误（弃真 vs. 纳伪）、显著性水平与检验的势（Size） → $p$-value 及其计算 → 单正态总体均值检验（已知方差 $Z$ 检验 vs. 未知方差单样本 $t$ 检验） → 双独立正态总体比较（等方差双样本 $t$ 检验与两方差齐性 $F$ 检验）。
+
+![第 9 章：正态总体参数假设检验方法与统计量选择结构图](<../_assets/probability-theory/ch9-testing-taxonomy.png>)
+
+### 9.1 假设检验的基本概念、功效函数与 $p$-value（Section 9-1）
+
+#### 1. 问题设定与小概率原理（Slide 2–6）
+
+- **假设检验问题（Problem of Testing Hypotheses）**：未知参数 $\theta\in\Omega$，将参数空间划分为两个**互不相交**的非空子集 $\Omega_0$ 与 $\Omega_1$（满足 $\Omega_0\cap\Omega_1=\varnothing$ 且 $\Omega_0\cup\Omega_1=\Omega$）。统计推断的目标是根据样本数据在以下两个互斥命题中二选一：
+  - **原假设（Null Hypothesis）** $H_0:\ \theta\in\Omega_0$；
+  - **备择假设（Alternative Hypothesis）** $H_1:\ \theta\in\Omega_1$。
+- **决策术语（Slide 6）**：做决策的规则称为**检验方法（Test Procedure / Test）**。若判定 $\theta\in\Omega_1$，称为**拒绝 $H_0$（Reject $H_0$）**；若判定 $\theta\in\Omega_0$，则必须表述为**不拒绝 $H_0$（Not to Reject $H_0$）**（注意严谨措辞：不说“接受 $H_0$”，因为样本只能提供是否足以推翻 $H_0$ 的证据）。
+- **推断逻辑——小概率原理（Principle of Rare Event，Slide 3–4）**：概率很小的事件（小概率事件）在**单次随机试验**中几乎不可能发生。先假设 $H_0$ 为真，若在此前提下观测到了极小概率才会出现的极端样本，说明“小概率事件竟在一次试验中发生”，从而反证 $H_0$ 不可信，应当拒绝 $H_0$。
+
+#### 2. 简单假设 vs. 复合假设、单边 vs. 双边假设（Slide 9–10）
+
+- **简单假设（Simple Hypothesis）**：若子集 $\Omega_i$ 仅包含参数 $\theta$ 的**唯一取值**（如 $H_0:\ \theta=\theta_0$，Eq. 9.1.1），则称 $H_i$ 为简单假设；
+- **复合假设（Composite Hypothesis）**：若 $\Omega_i$ 包含**多于一个**参数值（如 $H_1:\ \theta\neq\theta_0$、$H_0:\ \theta\le\theta_0$，或在存在冗余参数 $\sigma^2$ 时的 $H_0:\ \mu=\mu_0$），则称 $H_i$ 为复合假设。
+- **单边与双边假设（One-Sided and Two-Sided Hypotheses）**：对一维参数 $\theta$：
+  - **单边（单尾）假设**：$H_0:\ \theta\le\theta_0\ \text{vs.}\ H_1:\ \theta>\theta_0$，或 $H_0:\ \theta\ge\theta_0\ \text{vs.}\ H_1:\ \theta<\theta_0$（习惯上将等号归入原假设 $H_0$）；
+  - **双边（双尾）假设**：$H_0:\ \theta=\theta_0\ \text{vs.}\ H_1:\ \theta\neq\theta_0$。
+
+#### 3. 临界域、检验统计量与拒绝域（Slide 11–13）
+
+- **临界域（Critical Region）**：在全部样本向量空间 $S$ 中，导致拒绝 $H_0$ 的样本子集 $S_1$（对应不拒绝域 $S_0=S_1^c$）。
+- **检验统计量与拒绝域（Test Statistic & Rejection Region，Slide 13）**：实际中常构造不含未知参数的样本函数 $T=r(\mathbf X)$（称为**检验统计量**，是一个随机变量），并指定实数集子集 $R\subset\mathbb R$（称为**拒绝域**），使检验规则简化为：**当且仅当 $T\in R$ 时拒绝 $H_0$**。
+
+#### 4. 功效函数、两类错误与检验水平（Slide 15–27）
+
+- **功效函数（Power Function，Eq. 9.1.4–9.1.5）**：对检验方法 $\delta$，将其在真实参数为 $\theta\in\Omega$ 时**拒绝 $H_0$ 的概率**定义为 $\theta$ 的函数：
+
+$$
+\boxed{\pi(\theta\mid\delta)=\Pr(\mathbf X\in S_1\mid\theta)=\Pr(T\in R\mid\theta),\qquad \theta\in\Omega.}
+$$
+
+- **两类错误（Type I / II Error，Slide 18–19）**：
+
+| 客观真实情况 \ 统计决策 | 不拒绝 $H_0$（$\mathbf X\in S_0$） | 拒绝 $H_0$（$\mathbf X\in S_1$） |
+| --- | --- | --- |
+| **$H_0$ 为真（$\theta\in\Omega_0$）** | 正确决策（概率 $1-\pi(\theta\mid\delta)$） | **第一类错误（Type I Error，弃真）**<br>错误概率 $=\pi(\theta\mid\delta)$ |
+| **$H_1$ 为真（$\theta\in\Omega_1$）** | **第二类错误（Type II Error，纳伪）**<br>错误概率 $=1-\pi(\theta\mid\delta)$ | 正确决策（**检验功效 / Power** $=\pi(\theta\mid\delta)$） |
+
+- **权衡原则与显著性水平（Level / Size，Eq. 9.1.6–9.1.7，Slide 20, 23）**：
+  - 理想检验希望在 $\Omega_0$ 上 $\pi(\theta\mid\delta)$ 尽可能小（低弃真率），在 $\Omega_1$ 上 $\pi(\theta\mid\delta)$ 尽可能大（高功效）；但样本量 $n$ 固定时两者此消彼长（缩小拒绝域会降低第一类错误，却会增大第二类错误）。
+  - **Neyman–Pearson 权衡准则**：优先控制更严重的**第一类错误**，预先给定较小的上界 $\alpha_0\in(0,1)$（如 $0.05$ 或 $0.01$），要求：
+
+$$
+\boxed{\pi(\theta\mid\delta)\le \alpha_0,\qquad \forall\theta\in\Omega_0.}
+$$
+
+  - 满足上式的检验 $\delta$ 称为**显著性水平为 $\alpha_0$ 的检验（a level $\alpha_0$ test）**；而 $\delta$ 在 $H_0$ 下的**最大第一类错误概率**称为该检验的**势 / 大小（Size）**：
+
+$$
+\boxed{\alpha(\delta)=\sup_{\theta\in\Omega_0}\pi(\theta\mid\delta).}
+$$
+
+  - **推论（Corollary 9.1.1）**：$\delta$ 是水平 $\alpha_0$ 检验 $\iff \alpha(\delta)\le\alpha_0$。特别地，当 $H_0:\ \theta=\theta_0$ 为**简单原假设**时，$\Omega_0=\{\theta_0\}$ 只有一个点，无需取上确界，直接有 $\alpha(\delta)=\pi(\theta_0\mid\delta)$。
+  - **易错辨析（Slide 20 Note）**：$\alpha_0$ 是**条件概率上界** $\sup_{\theta\in\Omega_0}\Pr(\mathbf X\in S_1\mid\theta)$，即“已知 $H_0$ 为真时误拒 $H_0$ 的最大概率”，**绝不等于**“$H_0$ 为真的概率 $\Pr(\theta\in\Omega_0)$”（在频率学派框架下 $\Pr(\theta\in\Omega_0)$ 是不可知的常数 $0$ 或 $1$）。
+
+#### 5. 提出假设检验的实战三步法（Slide 30）
+
+1. **建立原假设与备择假设**：
+   - 若提问者**没有**先验经验或理论倾向（仅关心是否与标准值有差异），将**等号**设在原假设 $H_0$（如 $H_0:\theta=\theta_0$ vs. $H_1:\theta\neq\theta_0$）；
+   - 若实验者**有**先验经验或希望证实的新理论，应将**自己想证实的猜想/怀疑**设为**备择假设 $H_1$**，把对立面（含等号）设为 $H_0$——因为把“错误支持新理论”定为第一类错误，可利用 $\alpha_0$ 严格控制虚假宣称的风险（见例 9.1.6）。
+2. **选取检验统计量与拒绝域**：针对未知参数 $\theta$ 构造合适统计量 $T$，并在给定显著性水平 $\alpha_0$ 下依据 $T$ 的抽样分布确定拒绝域 $R$（使 $\sup_{\theta\in\Omega_0}\Pr(T\in R\mid\theta)\le\alpha_0$）。
+3. **代入样本做决策**：假设 $H_0$ 成立并将 $\theta$ 替换为 $H_0$ 边界等号处的取值，计算统计量的样本观测值 $t_{\mathrm{obs}}$；若 $t_{\mathrm{obs}}\in R$，则拒绝 $H_0$，否则不拒绝 $H_0$。
+
+#### 6. $p$-value（观测显著性水平，Slide 33–36）
+
+- **定义（Slide 35）**：给定样本观测数据与检验族后，**$p$-value 是使得我们依据当前观测数据恰好拒绝 $H_0$ 的最小显著性水平 $\alpha_0$**，因此也称为**观测显著性水平（Observed Level of Significance）**。
+- **决策等价性**：对于任意预先设定的显著性水平 $\alpha_0$：
+
+$$
+\boxed{\text{在水平 }\alpha_0\text{ 下拒绝 }H_0 \quad\Longleftrightarrow\quad p\text{-value}\le \alpha_0\quad(\text{课件 Slide 36 记 } p\text{-value}<\alpha_0).}
+$$
+
+- **通用计算公式（Eq. 9.1.2，Slide 36）**：若检验族 $\delta_c$ 具有“当 $T\ge c$ 时拒绝 $H_0$”的形式，且观测到 $T=t_{\mathrm{obs}}$，则 $p$-value 等于以观测值 $t_{\mathrm{obs}}$ 为临界值时的检验大小（Size）：
+
+$$
+\boxed{p\text{-value}=\sup_{\theta\in\Omega_0}\pi(\theta\mid\delta_{t_{\mathrm{obs}}})=\sup_{\theta\in\Omega_0}\Pr(T\ge t_{\mathrm{obs}}\mid\theta).}
+$$
+
+  （注意区分随机变量 $T$ 与具体样本观测值 $t_{\mathrm{obs}}$！）
+
+![双边检验与单边左尾检验拒绝域及 p-value 示意图](<../_assets/probability-theory/ch9-rejection-regions.png>)
+
 ---
+
+### 9.2 单正态总体均值检验：$Z$ 检验与单样本 $t$ 检验（Section 9-1 & 9-2）
+
+设 $X_1,\dots,X_n\stackrel{\text{i.i.d.}}{\sim} N(\mu,\sigma^2)$，欲检验关于均值 $\mu$ 的假设。
+
+#### 1. 方差 $\sigma^2$ 已知：$Z$ 检验（$U$ 检验，Slide 28, 37–43）
+
+当 $\mu=\mu_0$ 时，标准化统计量 $U=\dfrac{\sqrt n(\bar X_n-\mu_0)}{\sigma}\sim N(0,1)$（Eq. 9.1.10）。在显著性水平 $\alpha_0$ 下（记 $u_\gamma=\Phi^{-1}(1-\gamma)$ 为标准正态上 $\gamma$ 分位数，满足 $\Pr(Z>u_\gamma)=\gamma$）：
+
+| 假设形式（$H_0$ vs. $H_1$） | 水平 $\alpha_0$ 的拒绝域 $R$ | 观测值为 $u_{\mathrm{obs}}$ 时的 $p$-value |
+| --- | --- | --- |
+| **双边检验**：$H_0:\mu=\mu_0\ \text{vs.}\ H_1:\mu\neq\mu_0$ | $|U|\ge u_{\alpha_0/2}=\Phi^{-1}(1-\alpha_0/2)$ | $2\big[1-\Phi(|u_{\mathrm{obs}}|)\big]$（等价于 Slide 41 分段式） |
+| **左尾检验**：$H_0:\mu\ge\mu_0\ \text{vs.}\ H_1:\mu<\mu_0$ | $U\le -u_{\alpha_0}=\Phi^{-1}(\alpha_0)$ | $\Phi(u_{\mathrm{obs}})$ |
+| **右尾检验**：$H_0:\mu\le\mu_0\ \text{vs.}\ H_1:\mu>\mu_0$ | $U\ge u_{\alpha_0}=\Phi^{-1}(1-\alpha_0)$ | $1-\Phi(u_{\mathrm{obs}})$ |
+
+> **为什么复合原假设 $H_0:\mu\ge\mu_0$ 与简单原假设 $H_0:\mu=\mu_0$ 在左尾检验中有相同拒绝域？（Slide 42）**
+> 若真值 $\mu>\mu_0$，则统计量 $U=\frac{\sqrt n(\bar X_n-\mu_0)}{\sigma}=\frac{\sqrt n(\bar X_n-\mu)}{\sigma}+\frac{\sqrt n(\mu-\mu_0)}{\sigma}$ 整体向右平移，$\Pr(U\le -u_{\alpha_0}\mid\mu)<\Pr(U\le -u_{\alpha_0}\mid\mu_0)=\alpha_0$。因此功效函数在 $\Omega_0=[\mu_0,\infty)$ 上的最大值恰好在边界 $\mu=\mu_0$ 处取到，只需按边界 $\mu=\mu_0$ 定临界值即可保证整个 $\Omega_0$ 上第一类错误 $\le\alpha_0$。
+
+#### 2. 方差 $\sigma^2$ 未知：单样本 $t$ 检验（Section 9-2，Slide 45–56）
+
+当 $\mu$ 与 $\sigma^2$ **均未知**时，用无偏样本标准差 $\sigma'=S=\sqrt{\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X_n)^2}$ 替代 $\sigma$，构造**单样本 $t$ 统计量（Eq. 9.5.2）**：
+
+$$
+\boxed{U=\frac{\sqrt n(\bar X_n-\mu_0)}{\sigma'}.}
+$$
+
+由第 8 章 Theorem 8.4.2，当 $\mu=\mu_0$ 时，$U\sim t(n-1)$（分布**完全不依赖未知参数 $\sigma^2$**）。记 $T_{n-1}(\cdot)$ 为 $t(n-1)$ 的 c.d.f.，$T_{n-1}^{-1}(p)$ 为其下 $p$ 分位数：
+
+| 假设形式 | 水平 $\alpha_0$ 的拒绝域 | 观测值为 $u_{\mathrm{obs}}$ 时的 $p$-value（Theorem 9.5.2） |
+| --- | --- | --- |
+| **右尾**：$H_0:\mu\le\mu_0\ \text{vs.}\ H_1:\mu>\mu_0$（Eq. 9.5.1） | $U\ge T_{n-1}^{-1}(1-\alpha_0)$ | $1-T_{n-1}(u_{\mathrm{obs}})$ |
+| **左尾**：$H_0:\mu\ge\mu_0\ \text{vs.}\ H_1:\mu<\mu_0$（Eq. 9.5.3） | $U\le T_{n-1}^{-1}(\alpha_0)=-T_{n-1}^{-1}(1-\alpha_0)$ | $T_{n-1}(u_{\mathrm{obs}})$ |
+| **双边**：$H_0:\mu=\mu_0\ \text{vs.}\ H_1:\mu\neq\mu_0$ | $|U|\ge T_{n-1}^{-1}(1-\alpha_0/2)$ | $2\big[1-T_{n-1}(|u_{\mathrm{obs}}|)\big]$ |
+
+**单样本 $t$ 检验的性质（Theorem 9.5.1 & Corollary 9.5.1，无偏性，Slide 50–51）**：以右尾检验 $H_0:\mu\le\mu_0\ \text{vs.}\ H_1:\mu>\mu_0$ 为例，其功效函数 $\pi(\mu,\sigma^2\mid\delta)$ 满足：
+1. 在边界 $\mu=\mu_0$ 处，$\pi(\mu_0,\sigma^2\mid\delta)=\alpha_0$；
+2. 在原假设内部 $\mu<\mu_0$ 时，$\pi(\mu,\sigma^2\mid\delta)<\alpha_0$（故检验大小 $\alpha(\delta)=\alpha_0$）；
+3. 在备择假设 $\mu>\mu_0$ 时，$\pi(\mu,\sigma^2\mid\delta)>\alpha_0$（拒绝 $H_0$ 的概率严格高于所有 $H_0$ 点，称为**无偏检验 Unbiased Test**）；
+4. 极限一致性：当 $\mu\to-\infty$ 时 $\pi\to 0$；当 $\mu\to+\infty$ 时 $\pi\to 1$（左尾检验方向恰好相反）。
+
+---
+
+### 9.3 双独立正态总体比较：双样本 $t$ 检验与 $F$ 检验（Section 9-2 & 9-3）
+
+设 $X_1,\dots,X_m\stackrel{\text{i.i.d.}}{\sim} N(\mu_1,\sigma_1^2)$ 与 $Y_1,\dots,Y_n\stackrel{\text{i.i.d.}}{\sim} N(\mu_2,\sigma_2^2)$ 是两个**相互独立**的正态随机样本，定义各自的样本均值与**离差平方和（注意未除以自由度）**（Eq. 9.6.2）：
+
+$$
+\bar X_m=\frac{1}{m}\sum_{i=1}^m X_i,\quad \bar Y_n=\frac{1}{n}\sum_{i=1}^n Y_i,\qquad
+S_X^2=\sum_{i=1}^m (X_i-\bar X_m)^2,\quad S_Y^2=\sum_{i=1}^n (Y_i-\bar Y_n)^2.
+$$
+
+> **符号易错提醒**：课件 Eq. (9.6.2) 中 $S_X^2$ 与 $S_Y^2$ 定义为**离差平方和**（不含分母 $m-1$ 和 $n-1$），因此对应的无偏样本方差为 $S_X^2/(m-1)$ 与 $S_Y^2/(n-1)$！
+
+#### 1. 两总体方差已知时的均值比较思路（Slide 60 补充）
+
+若 $\sigma_1^2,\sigma_2^2$ 均已知（无论是否相等），由第 5 章独立正态线性组合定理知 $\bar X_m-\bar Y_n\sim N\!\left(\mu_1-\mu_2,\ \frac{\sigma_1^2}{m}+\frac{\sigma_2^2}{n}\right)$。在 $\mu_1=\mu_2$ 时标准化得：
+
+$$
+Z=\frac{\bar X_m-\bar Y_n}{\sqrt{\frac{\sigma_1^2}{m}+\frac{\sigma_2^2}{n}}}\sim N(0,1),
+$$
+
+直接按标准正态做 $Z$ 检验即可。
+
+#### 2. 两总体方差未知但相等（$\sigma_1^2=\sigma_2^2=\sigma^2$）：双样本 $t$ 检验（Theorem 9.6.1–9.6.3）
+
+欲检验两均值之差，例如 $H_0:\ \mu_1\le\mu_2\ \text{vs.}\ H_1:\ \mu_1>\mu_2$（Eq. 9.6.1）或 $H_0:\ \mu_1\ge\mu_2\ \text{vs.}\ H_1:\ \mu_1<\mu_2$（Eq. 9.6.7）。
+
+**双样本 $t$ 统计量（Eq. 9.6.3）**：
+
+$$
+\boxed{U=\frac{\sqrt{m+n-2}\,(\bar X_m-\bar Y_n)}{\sqrt{\dfrac{1}{m}+\dfrac{1}{n}}\,\sqrt{S_X^2+S_Y^2}}.}
+$$
+
+**完整证明（Theorem 9.6.1，Slide 60–61）**：假设 $\mu_1=\mu_2$，构造两个随机变量：
+
+$$
+Z=\frac{\bar X_m-\bar Y_n}{\sqrt{\frac{1}{m}+\frac{1}{n}}\,\sigma},\qquad W=\frac{S_X^2+S_Y^2}{\sigma^2}=\frac{S_X^2}{\sigma^2}+\frac{S_Y^2}{\sigma^2}.
+$$
+
+1. 由样本独立性，$(\bar X_m,S_X^2)$ 与 $(\bar Y_n,S_Y^2)$ 相互独立；再由第 8 章 Theorem 8.3.1，$\bar X_m$ 与 $S_X^2$ 独立、$\bar Y_n$ 与 $S_Y^2$ 独立，故四个统计量 $\bar X_m,\bar Y_n,S_X^2,S_Y^2$ **相互独立**，从而 $Z$ 与 $W$ 独立；
+2. 当 $\mu_1=\mu_2$ 时，$\bar X_m-\bar Y_n\sim N\!\left(0,\left(\frac{1}{m}+\frac{1}{n}\right)\sigma^2\right)$，故 $Z\sim N(0,1)$；
+3. 由 Theorem 8.3.1，$\frac{S_X^2}{\sigma^2}\sim\chi^2(m-1)$，$\frac{S_Y^2}{\sigma^2}\sim\chi^2(n-1)$ 且独立，由卡方分布可加性得 $W\sim\chi^2(m+n-2)$；
+4. 代入 $t$ 分布定义（消去未知 $\sigma$）即证得：
+
+$$
+U=\frac{Z}{\sqrt{W/(m+n-2)}}\sim t(m+n-2).
+$$
+
+**检验法则与性质（Theorem 9.6.2 & 9.6.3，Slide 62–63）**：
+- 对右尾 $H_0:\mu_1\le\mu_2\ \text{vs.}\ H_1:\mu_1>\mu_2$：当 $U\ge T_{m+n-2}^{-1}(1-\alpha_0)$ 时拒绝 $H_0$，$p\text{-value}=1-T_{m+n-2}(u_{\mathrm{obs}})$；
+- 对左尾 $H_0:\mu_1\ge\mu_2\ \text{vs.}\ H_1:\mu_1<\mu_2$：当 $U\le T_{m+n-2}^{-1}(\alpha_0)$ 时拒绝 $H_0$，$p\text{-value}=T_{m+n-2}(u_{\mathrm{obs}})$；
+- 对双边 $H_0:\mu_1=\mu_2\ \text{vs.}\ H_1:\mu_1\neq\mu_2$：当 $|U|\ge T_{m+n-2}^{-1}(1-\alpha_0/2)$ 时拒绝 $H_0$，$p\text{-value}=2[1-T_{m+n-2}(|u_{\mathrm{obs}}|)]$。
+- 该检验具有精确检验大小 $\alpha_0$，且为**无偏检验**（功效函数仅依赖均值差 $\mu_1-\mu_2$ 与 $\sigma^2$，当 $\mu_1>\mu_2$ 时功效 $>\alpha_0$）。
+
+#### 3. 两正态总体方差比较（方差齐性检验）：$F$ 检验（Section 9-3，Slide 70–75）
+
+当 $\mu_1,\mu_2,\sigma_1^2,\sigma_2^2$ **全部未知**时，欲检验两总体方差大小关系，例如单边右尾假设：
+
+$$
+H_0:\ \sigma_1^2\le\sigma_2^2\quad\text{vs.}\quad H_1:\ \sigma_1^2>\sigma_2^2\qquad (9.7.3).
+$$
+
+**$F$ 检验统计量（Eq. 9.7.4）**：用各自的无偏样本方差之比作为检验统计量：
+
+$$
+\boxed{V=\frac{S_X^2/(m-1)}{S_Y^2/(n-1)}.}
+$$
+
+**分布与功效函数推导（Theorem 9.7.3 & 9.7.4，Slide 73–75）**：
+1. 因 $\frac{S_X^2}{\sigma_1^2}\sim\chi^2(m-1)$ 与 $\frac{S_Y^2}{\sigma_2^2}\sim\chi^2(n-1)$ 相互独立，由 $F$ 分布定义知：
+
+$$
+\frac{\sigma_2^2}{\sigma_1^2}V=\frac{[S_X^2/\sigma_1^2]/(m-1)}{[S_Y^2/\sigma_2^2]/(n-1)}\sim F(m-1,\ n-1).
+$$
+
+   特别地，在边界 $\sigma_1^2=\sigma_2^2$ 处，$\boxed{V\sim F(m-1,\ n-1)}$。
+2. 记 $G_{m-1,n-1}(\cdot)$ 为 $F(m-1,n-1)$ 的 c.d.f.，取临界值 $c=G_{m-1,n-1}^{-1}(1-\alpha_0)$，拒绝域为 $V\ge c$。对任意参数组合，功效函数可精确写出：
+
+$$
+\pi(\mu_1,\mu_2,\sigma_1^2,\sigma_2^2\mid\delta)=\Pr(V\ge c)=\Pr\!\left(\frac{\sigma_2^2}{\sigma_1^2}V\ge \frac{\sigma_2^2}{\sigma_1^2}c\right)=\boxed{1-G_{m-1,n-1}\!\left(\frac{\sigma_2^2}{\sigma_1^2}c\right).}
+$$
+
+3. 由上式立得：$F$ 检验具有精确大小 $\alpha_0$（当 $\sigma_1^2=\sigma_2^2$ 时功效为 $\alpha_0$），是**无偏检验**（当 $\sigma_1^2>\sigma_2^2$ 时 $\frac{\sigma_2^2}{\sigma_1^2}c<c$，故功效 $>\alpha_0$；当 $\sigma_1^2/\sigma_2^2\to\infty$ 时功效 $\to 1$）。观测到 $V=v_{\mathrm{obs}}$ 时的 $p$-value 为：
+
+$$
+\boxed{p\text{-value}=1-G_{m-1,n-1}(v_{\mathrm{obs}}).}
+$$
+
+---
+
+### 第 9 章典型例题与详细解释（包含 PPT 全部例题）
+
+#### 例题 9-1：黑箱摸球引例与小概率原理（Introductory Example，Slide 3–4）
+
+**题目**：盒中有 100 个球（非白即黑），颜色比例未知。王先生猜测盒中有 95 个白球，即提出原假设 $H_0:\ p=\Pr(\text{摸出白球})=0.95$。现随机摸出 1 球，结果竟是**黑球**！应如何判断？
+
+**解答与思路**：
+- 若 $H_0$ 为真，单次摸出黑球的概率仅为 $1-0.95=0.05$（小概率事件）；
+- 根据**小概率原理**（极大似然估计也基于同一思想），小概率事件在单次观测中几乎不会发生，既然发生了，说明更可能是“盒中黑球远不止 5 个”，因此**拒绝原假设 $H_0$**。
+
+#### 例题 9-2：古埃及头骨宽度假设建立（Example 9.1.2 & 9.1.6，Slide 7–8, 21–22）
+
+**题目**：测定公元前 4000 年古埃及人头骨宽度（单位 $\mathrm{mm}$），建模拟合为正态分布 $N(\mu, 26)$（已知现代人平均头骨宽度约为 $140\,\mathrm{mm}$）。研究者提出经验理论：人类头骨宽度随漫长历史时期会略微**增大**，即倾向于认为古人宽度 $\mu<140$。应如何设立 $H_0$ 与 $H_1$？
+
+**解答与解释**：
+- 研究者想证实的理论是 $\mu<140$。在科学研究中，**“在事实并非如此（$\mu>140$）时错误宣称数据支持了自己的理论（$\mu<140$）”是更严重的错误**，应当将其定为**第一类错误（弃真）**以便用显著性水平 $\alpha_0$ 严格控制。
+- 由于假设检验总是先假定 $H_0$ 为真，且传统上将区间端点（等号）归入原假设，故设：
+
+$$
+H_0:\ \mu\ge 140\quad(\text{复合原假设}),\qquad H_1:\ \mu<140\quad(\text{复合备择假设}).
+$$
+
+- *拓展（Slide 8）*：若方差 $\sigma^2$ 也未知，则参数为二维向量 $\theta=(\mu,\sigma^2)$，此时 $\Omega_0=[140,\infty)\times(0,\infty)$，$\Omega_1=(0,140)\times(0,\infty)$（即 Section 9.5 单样本 $t$ 检验情形）。
+
+#### 例题 9-3：已知方差正态均值双边检验与功效函数曲线（Example 9.1.3, 9.1.5, 9.1.8, 9.1.10 & 9.1.11，Slide 11–12, 16–17, 28–29, 33–34）
+
+**题目**：设 $X_1,\dots,X_n\stackrel{\text{i.i.d.}}{\sim} N(\mu,\sigma^2)$（$\sigma^2$ 已知），检验 $H_0:\ \mu=\mu_0\ \text{vs.}\ H_1:\ \mu\neq\mu_0$。
+1. 推导检验统计量与功效函数 $\pi(\mu\mid\delta)$（Example 9.1.3 & 9.1.5）；
+2. 求使检验水平恰好为 $\alpha_0$ 的临界值 $c$（Example 9.1.8）；
+3. 若观测到标准化统计量 $z_{\mathrm{obs}}=2.78$，求 $p$-value 并在 $\alpha_0=0.05$ 与 $\alpha_0=0.01$ 下做决策（Example 9.1.10 & 9.1.11）。
+
+**详细解答**：
+1. **临界域与功效函数（Example 9.1.3 & 9.1.5）**：取检验统计量 $T=|\bar X_n-\mu_0|$，拒绝域 $R=[c,\infty)$（即拒绝 $H_0$ 当 $|\bar X_n-\mu_0|\ge c$）。由于 $\bar X_n\sim N(\mu,\sigma^2/n)$，对任意真实均值 $\mu$：
+
+$$
+\begin{aligned}
+\pi(\mu\mid\delta)
+&=\Pr(|\bar X_n-\mu_0|\ge c\mid\mu)=\Pr(\bar X_n\ge \mu_0+c\mid\mu)+\Pr(\bar X_n\le \mu_0-c\mid\mu) \\
+&=\boxed{1-\Phi\!\left(\frac{\sqrt n(\mu_0+c-\mu)}{\sigma}\right)+\Phi\!\left(\frac{\sqrt n(\mu_0-c-\mu)}{\sigma}\right).}
+\end{aligned}
+$$
+
+   如左图所示（取 $\mu_0=4, n=15, \sigma^2=9$，$c=1,2,3$），功效函数关于 $\mu_0=4$ 对称，在 $\mu=\mu_0$ 处取最小值，且 $c$ 越大、拒绝域越窄，整条功效曲线越低。
+2. **确定临界值 $c$（Example 9.1.8）**：当 $H_0:\mu=\mu_0$ 为真时，$Y=\bar X_n-\mu_0\sim N(0,\sigma^2/n)$。由对称性，双侧尾部面积各为 $\alpha_0/2$，故 $c=\Phi^{-1}(1-\alpha_0/2)\dfrac{\sigma}{\sqrt n}$。改写为标准正态统计量 $Z=\dfrac{\sqrt n(\bar X_n-\mu_0)}{\sigma}$，即**当 $|Z|\ge\Phi^{-1}(1-\alpha_0/2)$ 时拒绝 $H_0$**。
+3. **计算 $p$-value（Example 9.1.10 & 9.1.11）**：当 $\alpha_0=0.05$ 时临界值为 $\Phi^{-1}(0.975)=1.96$，观测到 $z_{\mathrm{obs}}=2.78>1.96$ 故拒绝 $H_0$。进一步求能使 $2.78\ge\Phi^{-1}(1-\alpha_0/2)$ 成立的最小 $\alpha_0$：
+
+$$
+p\text{-value}=2\big[1-\Phi(2.78)\big]=\boxed{0.0054.}
+$$
+
+   因为 $0.0054\le 0.01<0.05$，所以不仅在 $\alpha_0=0.05$ 下拒绝 $H_0$，在更严格的 $\alpha_0=0.01$ 下**同样拒绝 $H_0$**。
+
+![例 9.1.5 正态均值双边检验与例 9.1.7 均匀分布检验的功效函数曲线](<../_assets/probability-theory/ch9-power-functions.png>)
+
+#### 例题 9-4：人工增雨单边 $t$ 检验的假设建立（Example 9.1.4，Skip，Slide 14）
+
+**题目**：人工增雨试验中，未催化云层对数降雨量均值为 $4$，欲检验催化云层是否显著增加降雨量，设 $H_0:\ \mu\le 4\ \text{vs.}\ H_1:\ \mu>4$（方差 $\sigma^2$ 未知）。
+
+**解答**：构造单样本 $t$ 统计量 $U=\dfrac{\sqrt n(\bar X_n-4)}{\sigma'}$；当 $U$ 足够大（即 $\bar X_n$ 显著大于 $4$）时拒绝 $H_0$（具体计算见下节例 9-8）。
+
+#### 例题 9-5：均匀分布 $U[0,\theta]$ 复合原假设的功效函数与检验大小（Example 9.1.7，Skip，Slide 24–26）
+
+**题目**：$X_1,\dots,X_n\stackrel{\text{i.i.d.}}{\sim} U[0,\theta]\ (\theta>0)$，检验 $H_0:\ 3\le\theta\le 4\ \text{vs.}\ H_1:\ \theta<3\text{ 或 }\theta>4$。已知 $\theta$ 的 MLE 为 $Y_n=\max\{X_1,\dots,X_n\}$，现规定检验 $\delta$：当 $Y_n\le 2.9$ 或 $Y_n\ge 4$ 时拒绝 $H_0$。求功效函数 $\pi(\theta\mid\delta)$ 及检验大小 $\alpha(\delta)$（取 $n=68$ 计算数值）。
+
+**详细推导**：对任意 $\theta>0$，$Y_n$ 的 c.d.f. 为 $\Pr(Y_n\le y\mid\theta)=(y/\theta)^n\ (0\le y\le\theta)$。因 $\{Y_n\le 2.9\}$ 与 $\{Y_n\ge 4\}$ 互斥，故 $\pi(\theta\mid\delta)=\Pr(Y_n\le 2.9\mid\theta)+\Pr(Y_n\ge 4\mid\theta)$，分三段讨论（图像见上方右图）：
+- 当 $0<\theta\le 2.9$：$Y_n\le\theta\le 2.9$ 必然成立，故 $\pi(\theta\mid\delta)=1+0=1$；
+- 当 $2.9<\theta\le 4$：$\Pr(Y_n\le 2.9\mid\theta)=(2.9/\theta)^n$，而 $Y_n\le\theta\le 4$ 故 $\Pr(Y_n\ge 4\mid\theta)=0$，于是 $\pi(\theta\mid\delta)=(2.9/\theta)^n$；
+- 当 $\theta>4$：$\pi(\theta\mid\delta)=(2.9/\theta)^n+\left[1-(4/\theta)^n\right]$。
+
+在原假设区间 $\Omega_0=[3,4]$ 上，$(2.9/\theta)^n$ 关于 $\theta$ 严格递减，故在左端点 $\theta=3$ 处取上确界：
+
+$$
+\alpha(\delta)=\sup_{3\le\theta\le 4}\pi(\theta\mid\delta)=\pi(3\mid\delta)=\left(\frac{2.9}{3}\right)^n=\left(\frac{29}{30}\right)^n.
+$$
+
+当 $n=68$ 时，$\alpha(\delta)=(29/30)^{68}\approx\boxed{0.0997}$，因此对任意 $\alpha_0\ge 0.0997$，$\delta$ 均为水平 $\alpha_0$ 检验。
+
+#### 例题 9-6：伯努利参数的单边二项精确检验与 $p$-value（Example 9.1.9 & 9.1.12，Skip，Slide 31–32, 44）
+
+**题目**：$X_1,\dots,X_n\stackrel{\text{i.i.d.}}{\sim}\operatorname{Bern}(p)$，检验 $H_0:\ p\le p_0\ \text{vs.}\ H_1:\ p>p_0$。令 $Y=\sum_{i=1}^n X_i\sim B(n,p)$，采用拒绝域 $Y\ge c$。取 $n=10,\ p_0=0.3,\ \alpha_0=0.1$，求临界值 $c$；若观测到 $Y=6$，求 $p$-value。
+
+**解答**：
+- $\Pr(Y\ge c\mid p)$ 是 $p$ 的增函数，故在 $p\le p_0$ 上于 $p=p_0$ 处取最大值，要求 $\Pr(Y\ge c\mid p_0)\le\alpha_0$。
+- 查二项分布表（$n=10, p_0=0.3$）：$\Pr(Y\ge 6\mid p=0.3)=0.0473\le 0.1$，而 $\Pr(Y\ge 5\mid p=0.3)=0.1503>0.1$，因此必须取 $c>5$（任何 $c\in(5,6]$ 均等价，即至少出现 $6$ 次成功时拒绝 $H_0$）。
+- 当观测到 $Y=6$ 时（Example 9.1.12）：
+
+$$
+p\text{-value}=\sup_{p\le 0.3}\Pr(Y\ge 6\mid p)=\Pr(Y\ge 6\mid p=0.3)=\boxed{0.0473.}
+$$
+
+#### 例题 9-7：工厂工件直径新工艺检验——双边与单边对比（Chinese Slides 例题，Slide 37–43）
+
+**题目**：某工厂生产的工件直径标准为 $\mu_0=2\,\mathrm{cm}$。现采用新工艺生产，随机抽取 $n=100$ 个工件，测得平均直径 $\bar x=1.978\,\mathrm{cm}$，已知总体标准差不变，仍为 $\sigma=\sigma_0=0.1\,\mathrm{cm}$，设直径服从 $N(\mu,\sigma^2)$，显著性水平 $\alpha_0=0.05$。
+1. 问新工艺是否引起了工件直径的**显著变化**（双边检验）？
+2. 若问改变工艺后工件直径是否**不小于**原有标准（单边检验），结果如何？
+
+**详细解答**：
+1. **双边检验（$H_0:\ \mu=2\ \text{vs.}\ H_1:\ \mu\neq 2$）**：
+   - 在 $H_0$ 下，检验统计量 $U=\dfrac{\bar X-2}{\sigma_0/\sqrt n}\sim N(0,1)$。给定 $\alpha_0=0.05$，双侧临界值 $u_{0.025}=1.96$，拒绝域为 $|u|\ge 1.96$（即 $|\bar x-2|\ge \frac{0.1}{10}\times 1.96=0.0196$）。
+   - 代入样本观测值算得：
+
+$$
+|u_{\mathrm{obs}}|=\frac{|1.978-2|}{0.1/\sqrt{100}}=\frac{0.022}{0.01}=\boxed{2.2>1.96.}
+$$
+
+   - 小概率事件在一次抽样中竟发生，故**拒绝 $H_0$**，认为新工艺对工件直径有显著影响。此时双边 $p\text{-value}=2\Pr(U\le -2.2)=2\Phi(-2.2)\approx 0.0278<0.05$。
+2. **单边左尾检验（$H_0:\ \mu\ge 2\ \text{vs.}\ H_1:\ \mu<2$）**：
+   - 题干问“是否不小于原标准”，将“小于原标准 $\mu<2$”放在 $H_1$。在 $\alpha_0=0.05$ 下单侧临界值为 $-u_{0.05}=-1.645$，拒绝域为 $\bar x-2<-\frac{\sigma_0}{\sqrt n}u_{0.05}=-0.0165$（即 $u_{\mathrm{obs}}<-1.645$）。
+   - 观测值 $\bar x-2=-0.022<-0.0165$（$u_{\mathrm{obs}}=-2.2<-1.645$），故**拒绝 $H_0$**，认为新工艺使工件直径显著偏小。此时单边 $p\text{-value}=\Pr(U\le -2.2)=\Phi(-2.2)\approx \boxed{0.0139}<0.05$（恰好为双边 $p$-value 的一半）。
+
+#### 例题 9-8：新墨西哥州疗养院住院天数——单样本左尾 $t$ 检验（Example 9.5.1, 9.5.2 & 9.5.3，Slide 46, 49, 52）
+
+**题目**：研究新墨西哥州疗养院的住院天数，建模为 $n=18$ 个来自正态分布 $N(\mu,\sigma^2)$（$\mu,\sigma^2$ 均未知）的随机样本。欲在显著性水平 $\alpha_0=0.1$ 下检验 $H_0:\ \mu\ge 200\ \text{vs.}\ H_1:\ \mu<200$。已知样本均值 $\bar x_{18}=182.17$，无偏样本标准差 $\sigma'=72.22$。
+
+**解答**：
+- **选择检验方法**：正态总体、方差未知的单边左尾均值检验，采用**单样本 $t$ 检验**，统计量 $U=\dfrac{\sqrt{18}(\bar X_{18}-200)}{\sigma'}\sim t(17)$（在 $\mu=200$ 时）。
+- **确定拒绝域**：自由度 $n-1=17$，查 $t$ 分布表得下 $0.1$ 分位数 $c=T_{17}^{-1}(0.1)=-1.333$，拒绝域为 $U\le -1.333$。
+- **计算与结论**：
+
+$$
+u_{\mathrm{obs}}=\frac{\sqrt{18}\times(182.17-200)}{72.22}=\boxed{-1.018>-1.333.}
+$$
+
+  观测值未落入拒绝域，故在 $\alpha_0=0.1$ 水平下**不拒绝 $H_0:\ \mu\ge 200$**。
+
+#### 例题 9-9：金属纤维长度——单样本右尾 $t$ 检验与 $p$-value（Example 9.5.4，Slide 55–56）
+
+**题目**：某工艺生产的金属纤维长度服从正态分布 $N(\mu,\sigma^2)$（$\mu,\sigma^2$ 均未知），检验 $H_0:\ \mu\le 5.2\ \text{vs.}\ H_1:\ \mu>5.2$，取 $\alpha_0=0.05$。随机抽取 $n=15$ 根纤维，测得 $\bar x_{15}=5.4$，$\sigma'=0.4226$。
+
+**解答**：
+- 自由度 $n-1=14$，查表得上 $0.05$ 分位数 $T_{14}^{-1}(0.95)=1.761$，拒绝域为 $U>1.761$。
+- 计算统计量观测值：
+
+$$
+u_{\mathrm{obs}}=\frac{\sqrt{15}\times(5.4-5.2)}{0.4226}=\boxed{1.833>1.761.}
+$$
+
+- **结论**：落入拒绝域，在 $\alpha_0=0.05$ 下**拒绝 $H_0$**。利用软件求得 $p\text{-value}=1-T_{14}(1.833)=\boxed{0.0441}<0.05$。
+
+#### 例题 9-10：催化云层 vs. 未催化云层降雨量——双样本 $t$ 检验（Example 9.6.1 & 9.6.2，Slide 57, 64–67）
+
+**题目**：收集 $m=26$ 个催化云层（Seeded）对数降雨量样本 $X_1,\dots,X_{26}\sim N(\mu_1,\sigma^2)$ 与 $n=26$ 个未催化云层（Unseeded）样本 $Y_1,\dots,Y_{26}\sim N(\mu_2,\sigma^2)$（独立且等方差 $\sigma^2$ 未知）。欲在 $\alpha_0=0.01$ 下检验催化是否提高平均降雨量：$H_0:\ \mu_1\le\mu_2\ \text{vs.}\ H_1:\ \mu_1>\mu_2$。已知 $\bar x_{26}=5.13,\ \bar y_{26}=3.99$，离差平方和 $S_X^2=63.96,\ S_Y^2=67.39$。
+
+![例 9.6.2：催化云层与未催化云层对数降雨量直方图对比](<../_assets/probability-theory/ch9-seeded-clouds-hist.png>)
+
+**详细解答**：
+- 从两组样本直方图（Figure 9.15）可见，催化云层的整体分布明显向右偏移。
+- 自由度 $m+n-2=26+26-2=50$，查 $t(50)$ 分位数表得 $T_{50}^{-1}(0.99)=2.403$（注：课件 Slide 66 处 `T-150` 与 `2403` 为 $T_{50}^{-1}$ 与 $2.403$ 的排版印刷疏漏），拒绝域为 $U\ge 2.403$。
+- 代入 Eq. (9.6.3) 计算双样本 $t$ 统计量：
+
+$$
+u_{\mathrm{obs}}=\frac{\sqrt{50}\times(5.13-3.99)}{\sqrt{\frac{1}{26}+\frac{1}{26}}\,\sqrt{63.96+67.39}}=\frac{7.0711\times 1.14}{\sqrt{2/26}\times\sqrt{131.35}}=\boxed{2.544>2.403.}
+$$
+
+- **结论**：在显著性水平 $\alpha_0=0.01$ 下**拒绝 $H_0$**，支持催化云层有效增加降雨量；精确 $p\text{-value}=1-T_{50}(2.544)=\boxed{0.007}<0.01$。
+
+#### 例题 9-11：古罗马陶器氧化铝含量——小样本双样本左尾 $t$ 检验（Example 9.6.3，Slide 68–69）
+
+**题目**：比较英国两处古罗马遗址出土陶器的氧化铝百分比（假设服从等方差正态分布）：Llanederyn 地点 $m=14$ 件，测得 $\bar x_{14}=12.56,\ S_X^2=24.65$；Ashley Rails 地点 $n=5$ 件，测得 $\bar y_5=17.32,\ S_Y^2=11.01$。检验 $H_0:\ \mu_1\ge\mu_2\ \text{vs.}\ H_1:\ \mu_1<\mu_2$。
+
+**解答**：
+- 自由度 $m+n-2=14+5-2=17$。代入 Eq. (9.6.3) 算得观测值：
+
+$$
+u_{\mathrm{obs}}=\frac{\sqrt{17}\times(12.56-17.32)}{\sqrt{\frac{1}{14}+\frac{1}{5}}\,\sqrt{24.65+11.01}}=\boxed{-6.302.}
+$$
+
+- 查 $t(17)$ 表得 $T_{17}^{-1}(0.995)=2.898$，故左尾 $0.005$ 临界值为 $-2.898$。因 $-6.302<-2.898$，在任何 $\alpha_0\ge 0.005$ 水平下均**强烈拒绝 $H_0$**；精确 $p\text{-value}=T_{17}(-6.302)=\boxed{4\times 10^{-6}}$。
+
+#### 例题 9-12：两正态总体方差齐性 $F$ 检验及功效计算（Example 9.7.3，Slide 76–78）
+
+**题目**：两独立正态总体样本容量分别为 $m=6$ 与 $n=21$（均值与方差均未知），测得离差平方和 $S_X^2=30$，$S_Y^2=40$。
+1. 检验 $H_0:\ \sigma_1^2\le\sigma_2^2\ \text{vs.}\ H_1:\ \sigma_1^2>\sigma_2^2$（分别考察 $\alpha_0=0.05$ 与 $\alpha_0=0.025$）；
+2. 若实际有 $\sigma_1^2=3\sigma_2^2$，求水平 $\alpha_0=0.05$ 检验拒绝 $H_0$ 的概率（功效）。
+
+**详细解答**：
+1. **计算 $F$ 统计量与决策**：自由度为 $(m-1,\ n-1)=(5,\ 20)$，代入 Eq. (9.7.4)：
+
+$$
+v_{\mathrm{obs}}=\frac{S_X^2/(m-1)}{S_Y^2/(n-1)}=\frac{30/5}{40/20}=\frac{6}{2}=\boxed{3.}
+$$
+
+   查 $F(5,20)$ 分位数表：上 $0.05$ 分位数（$0.95$ 分位点）为 $2.71$，上 $0.025$ 分位数（$0.975$ 分位点）为 $3.29$。因为 $2.71<3<3.29$（软件精确算得 $p\text{-value}=1-G_{5,20}(3)=\boxed{0.035}$）：
+   - 在 $\alpha_0=0.05$ 下，$3>2.71$（$0.035<0.05$），**拒绝 $H_0$**；
+   - 在 $\alpha_0=0.025$ 下，$3<3.29$（$0.035>0.025$），**不拒绝 $H_0$**。
+2. **计算特定备择下的检验功效**：水平 $\alpha_0=0.05$ 对应临界值 $c=2.71$。当 $\sigma_1^2=3\sigma_2^2$（即 $\sigma_2^2/\sigma_1^2=1/3$）时，代入 Theorem 9.7.4(i)：
+
+$$
+\text{Power}=1-G_{5,20}\!\left(2.71\times\frac{1}{3}\right)=1-G_{5,20}(0.9033)=\boxed{0.498.}
+$$
+
+   说明样本量较小时（$m=6$），即便真实方差已扩大为 $3$ 倍，水平 $0.05$ 的 $F$ 检验也仅有约 $50\%$ 的把握检出。
+
+---
+
+### 第 9 章易错点、自测与课后作业
+
+- **易错点**：
+  1. 把决策结论写成“接受 $H_0$”，或把显著性水平 $\alpha_0$ 误解为“$H_0$ 为真的概率”；
+  2. 提出假设时搞反 $H_0$ 与 $H_1$（想证实的新理论/新效应必须放在 $H_1$，从而把“盲目支持新结论”作为第一类错误加以控制）；
+  3. 套用双样本 $t$ 检验（Eq. 9.6.3）与 $F$ 检验（Eq. 9.7.4）时，混淆课件中的**离差平方和** $S_X^2=\sum(X_i-\bar X)^2$ 与第 8 章的无偏样本方差 $S^2=\frac{1}{n-1}\sum(X_i-\bar X)^2$，导致多除或少除自由度；
+  4. 计算双边检验的 $p$-value 时忘记乘以 $2$。
+- **自测**：
+  1. 什么是第一类错误（弃真）与第二类错误（纳伪）？为什么不能在同一样本量下把两类错误概率同时压到任意小？
+  2. 为什么 $p\text{-value}\le\alpha_0$ 与“统计量落入水平 $\alpha_0$ 的拒绝域”是完全等价的决策准则？
+  3. 写出两样本均未知且等方差时，双样本 $t$ 统计量服从 $t(m+n-2)$ 的构造与证明步骤。
+
 
 ## 全书核心公式速查与综合复习
 
@@ -1558,7 +1984,9 @@ $$
 | 中心极限定理 | $\dfrac{\bar X_n-\mu}{\sigma/\sqrt n}\xrightarrow{d} N(0,1)$ | i.i.d. 且 $0<\sigma^2<\infty$，$n$ 较大 |
 | 样本方差无偏估计 | $S^2=\dfrac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2$ | 分母 $n-1$ 保证 $E(S^2)=\sigma^2$ |
 | 正态均值 $t$ 置信区间 | $\bar X_n\pm T_{n-1}^{-1}\!\left(\frac{1+\gamma}{2}\right)\dfrac{S}{\sqrt n}$ | 正态总体、方差 $\sigma^2$ 未知；单侧换 $T_{n-1}^{-1}(\gamma)$ |
-
+| 单样本 $t$ 检验与 $p$-value | $U=\dfrac{\sqrt n(\bar X_n-\mu_0)}{\sigma'}\sim t(n-1)$；右尾 $p=1-T_{n-1}(u_{\mathrm{obs}})$ | 正态总体方差 $\sigma^2$ 未知；双边 $p$-value 需乘 $2$ |
+| 双样本 $t$ 检验（等方差） | $U=\dfrac{\sqrt{m+n-2}(\bar X_m-\bar Y_n)}{\sqrt{\frac1m+\frac1n}\sqrt{S_X^2+S_Y^2}}\sim t(m+n-2)$ | 两独立正态总体且 $\sigma_1^2=\sigma_2^2$；$S_X^2,S_Y^2$ 为离差平方和 |
+| 两方差齐性 $F$ 检验 | $V=\dfrac{S_X^2/(m-1)}{S_Y^2/(n-1)}\sim F(m-1,n-1)$ | 两独立正态总体，边界 $\sigma_1^2=\sigma_2^2$ 下成立 |
 ### 高频易错点辨析
 
 | 常见误区 | 正确结论 |
@@ -1570,6 +1998,8 @@ $$
 | 求 MLE 只需解 $\ell'(\theta)=0$ | 须验证二阶导、检查边界点及支集是否含 $\theta$（如 $U[0,\theta]$） |
 | 置信区间 $(4.49,5.78)$ 含 $\mu$ 的概率为 $95\%$ | 观测值已固定，真值要么在内要么不在；$95\%$ 是**随机区间**的覆盖率 |
 | 卡方分布自由度永远等于样本量 $n$ | 代入样本均值 $\bar X$ 消耗 1 个自由度，故 $(n-1)S^2/\sigma^2\sim\chi^2(n-1)$ |
+| 显著性水平 $\alpha_0=0.05$ 表示 $H_0$ 为真的概率是 $5\%$ | $\alpha_0$ 是**已知 $H_0$ 为真时误拒 $H_0$** 的最大条件概率，不是 $H_0$ 成立的概率 |
+| 双样本 $t$ 与 $F$ 检验中直接把无偏样本方差代入 $S_X^2$ | 课件 Eq. (9.6.2) 中 $S_X^2=\sum(X_i-\bar X)^2$ 未除自由度，务必核对公式分子分母 |
 
 ### 复习自测题（建议闭卷完成）
 
@@ -1592,3 +2022,4 @@ $$
 | `P&S-Chapter-6.ppt` | 第 6 章 | `ch6-binomial-normal-clt.png` |
 | `P&S-Chapter-7&8(上).ppt` | 第 7 章 | `ch7-estimation-taxonomy.png`、`ch7-mle-extrema-limitations.png` |
 | `P&S-Chapter-7&8(下).ppt` | 第 7–8 章 | `ch8-sampling-distributions.png`、`ch8-sampling-structure-ci.png` |
+| `P&S-Chapter-9.ppt` | 第 9 章 | `ch9-testing-taxonomy.png`、`ch9-power-functions.png`、`ch9-rejection-regions.png`、`ch9-seeded-clouds-hist.png` |
